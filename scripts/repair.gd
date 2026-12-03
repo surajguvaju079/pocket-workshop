@@ -5,6 +5,9 @@ var completed_parts := 0
 var animate_new_part := false
 var visible_parts := 0.0
 var elapsed := 0.0
+var highlight_strength := 0.0
+const GUIDE_COLOR = Color(0.43,0.51,0.45,0.38)
+const NEW_PART_COLOR = Color("e7b63f")
 var reduced_motion := false
 var parts: Array = []
 
@@ -77,8 +80,10 @@ func _ready() -> void:
  visible_parts=completed_parts
  if animate_new_part and completed_parts>0 and not reduced_motion:
   visible_parts=completed_parts-1
+  highlight_strength=0.65
   var fill=create_tween()
   fill.tween_method(func(value: float): visible_parts=value; queue_redraw(),float(completed_parts-1),float(completed_parts),0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+  fill.tween_method(func(value: float): highlight_strength=value; queue_redraw(),0.65,0.0,0.4)
 func _process(delta: float) -> void:
  if reduced_motion: return
  elapsed+=delta
@@ -88,17 +93,21 @@ func _draw() -> void:
  var shadow=PackedVector2Array()
  for i in range(40): shadow.append(center+Vector2(cos(i*TAU/40)*100,52+sin(i*TAU/40)*8))
  draw_colored_polygon(shadow,Color("e6e7dc"))
+ if guide_visible():
+  for piece in parts: draw_guide_piece(center,piece)
  for i in range(parts.size()):
   var fraction=clampf(visible_parts-i,0.0,1.0)
   if fraction<=0: break
   var piece: Dictionary=parts[i]
+  var color: Color=piece.color
+  if i==completed_parts-1: color=color.lerp(NEW_PART_COLOR,highlight_strength)
   match piece.shape:
-   "line": draw_line(center+piece.a,center+piece.a.lerp(piece.b,fraction),piece.color,piece.width,true)
+   "line": draw_line(center+piece.a,center+piece.a.lerp(piece.b,fraction),color,piece.width,true)
    "rect":
     var rect: Rect2=piece.rect
-    draw_rect(Rect2(center+rect.position,Vector2(rect.size.x*fraction,rect.size.y)),piece.color)
-   "arc": draw_arc(center+piece.center,piece.radius,piece.start,lerpf(piece.start,piece.end,fraction),24,piece.color,piece.width,true)
-   "disc": draw_circle(center+piece.center,piece.radius*sqrt(fraction),piece.color)
+    draw_rect(Rect2(center+rect.position,Vector2(rect.size.x*fraction,rect.size.y)),color)
+   "arc": draw_arc(center+piece.center,piece.radius,piece.start,lerpf(piece.start,piece.end,fraction),24,color,piece.width,true)
+   "disc": draw_circle(center+piece.center,piece.radius*sqrt(fraction),color)
  if completed_parts==parts.size() and visible_parts>=parts.size():
   for i in range(7):
    var angle=float(i)*TAU/7
@@ -106,3 +115,21 @@ func _draw() -> void:
    var radius=3.0 if reduced_motion else 3+sin(elapsed*4+i)*1.5
    draw_line(point-Vector2(radius,0),point+Vector2(radius,0),Color("d7a74f"),2)
    draw_line(point-Vector2(0,radius),point+Vector2(0,radius),Color("d7a74f"),2)
+
+func guide_visible() -> bool:
+ return visible_parts<float(parts.size())
+
+func draw_guide_piece(center: Vector2, piece: Dictionary) -> void:
+ match piece.shape:
+  "line":
+   var side=(piece.b-piece.a).normalized().orthogonal()*piece.width*0.5
+   var points=PackedVector2Array([center+piece.a+side,center+piece.b+side,center+piece.b-side,center+piece.a-side,center+piece.a+side])
+   draw_polyline(points,GUIDE_COLOR,1.1,true)
+  "rect": draw_rect(Rect2(center+piece.rect.position,piece.rect.size),GUIDE_COLOR,false,1.1)
+  "arc":
+   for offset in [-piece.width*0.5,piece.width*0.5]:
+    draw_arc(center+piece.center,piece.radius+offset,piece.start,piece.end,24,GUIDE_COLOR,1.1,true)
+   for angle in [piece.start,piece.end]:
+    var direction=Vector2(cos(angle),sin(angle))
+    draw_line(center+piece.center+direction*(piece.radius-piece.width*0.5),center+piece.center+direction*(piece.radius+piece.width*0.5),GUIDE_COLOR,1.1,true)
+  "disc": draw_arc(center+piece.center,piece.radius,0,TAU,32,GUIDE_COLOR,1.1,true)

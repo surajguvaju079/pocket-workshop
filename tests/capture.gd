@@ -4,7 +4,7 @@ var backup: Dictionary
 var save_snapshot: Dictionary = {}
 func _initialize() -> void: call_deferred("setup")
 func shot(name: String) -> void:
- await create_timer(0.8 if game.screen=="completion" else 0.3).timeout
+ await create_timer(1.1 if game.screen=="completion" else 0.3).timeout
  await RenderingServer.frame_post_draw
  root.get_texture().get_image().save_png("res://build/"+name+".png")
 func setup() -> void:

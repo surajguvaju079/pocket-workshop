@@ -78,6 +78,21 @@ func run() -> void:
  # Expansion mechanics, backward compatibility and optional progression.
  check(progress.levels.size()==100 and progress.districts.size()==5,"Campaign expansion count incorrect")
  for district in range(5): check(RepairView.build_parts(district).size()==20,"Project does not have 20 repairable components")
+ var guide=RepairView.new()
+ guide.parts=RepairView.build_parts(0)
+ for count in [0.0,1.0,12.0,19.8]:
+  guide.visible_parts=count
+  check(guide.guide_visible(),"Incomplete object lost its guide outline")
+ guide.visible_parts=20.0
+ check(not guide.guide_visible(),"Complete object still shows a guide outline")
+ guide.free()
+ var motion_setting=progress.data.settings.reduced_motion
+ progress.data.settings.reduced_motion=true
+ var calm=RepairView.new(); calm.completed_parts=1; calm.animate_new_part=true
+ root.add_child(calm)
+ check(calm.visible_parts==1.0 and calm.highlight_strength==0.0,"Reduced motion still animates the fill or highlight")
+ calm.queue_free()
+ progress.data.settings.reduced_motion=motion_setting
  var chair=RepairView.build_parts(0)
  check(chair[0].shape=="line" and is_equal_approx(chair[0].a.distance_to(chair[0].b),25.0) and chair[1].a==chair[0].b,"First chair stages do not build a leg in two halves")
  var filled=Icons.get_icon("star_filled",Icons.GOLD).get_image()
