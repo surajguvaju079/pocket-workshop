@@ -14,8 +14,8 @@ func capture() -> void:
  if hook=="repair":
   game.clear_page("promo")
   game.header("A little care goes a long way","A new life awaits")
-  var broken=load("res://scripts/repair.gd").new(); game.content.add_child(broken)
-  game.label("Can you help repair this chair?",24)
+  var broken=load("res://scripts/repair.gd").new(); broken.completed_parts=1; game.content.add_child(broken)
+  game.label("One puzzle. One more piece of this chair.",24)
   await pause_frames(60)
  game.open_level(21 if hook=="route" else 1)
  await pause_frames(40)

@@ -137,3 +137,9 @@ func ready_milestones() -> int:
  for goal in MILESTONES:
   if milestone_value(goal)>=int(goal.target) and not "milestone:"+str(goal.id) in data.transactions: count+=1
  return count
+
+func project_parts(district: int) -> int:
+ var count=0
+ for id in data.completed:
+  if int(id)>district*20 and int(id)<=(district+1)*20: count+=1
+ return mini(20,count)

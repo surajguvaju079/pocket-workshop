@@ -8,6 +8,7 @@ The 40 new layouts are generated deterministically by `tools/expand_campaign.py`
 
 Device acceptance:
 - Complete every reference solution; also try alternate routes, loops, missing pieces, wrong benches, reversed machine order, and insufficient inventory.
+- Confirm the shared object gains one part per first-time campaign completion, fills completely after 20 district stages, and stays unchanged on replay/daily. Check the first chair stage shows only half a leg. Earned stars should be solid gold, unearned stars hollow.
 - Verify each first completion pays 100 once, replay pays zero, daily pays once per UTC date, and the next level unlocks through stage 100.
 - Test drag drawing with slow and fast swipes, reversing direction, releasing outside the board, cancellation, and tapping fixed tiles. A whole stroke must Undo at once. Over-budget strokes must leave the board unchanged.
 - Check optional mastery: one star for a clear, two without hints, three for a first-Run unaided clear in a visit. Replay cannot lower the best; milestones can be claimed only once.

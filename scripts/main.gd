@@ -165,9 +165,9 @@ func card(parent: Node=null) -> VBoxContainer:
  (content if parent==null else parent).add_child(panel)
  var box=VBoxContainer.new(); box.add_theme_constant_override("separation",10); panel.add_child(box)
  return box
-func icon_label(text: String, icon_name: String, parent: Node=null, font_size: int=16) -> Label:
+func icon_label(text: String, icon_name: String, parent: Node=null, font_size: int=16, icon_color: Color=INK) -> Label:
  var r=row(parent)
- var icon=TextureRect.new(); icon.texture=Icons.get_icon(icon_name)
+ var icon=TextureRect.new(); icon.texture=Icons.get_icon(icon_name,icon_color)
  icon.custom_minimum_size=Vector2(20,20); icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
  r.add_child(icon)
  var l=label(text,font_size,r); l.size_flags_horizontal=Control.SIZE_EXPAND_FILL
@@ -250,17 +250,17 @@ func level_map() -> void:
   b.add_theme_font_size_override("font_size",15)
   if id in Progress.data.completed:
    var stars=int(Progress.data.records.get(str(id),{}).get("stars",0))
-   b.icon=Icons.get_icon("star" if stars>=2 else "check"); b.expand_icon=true; b.add_theme_constant_override("icon_max_width",12)
+   b.icon=Icons.get_icon("star_filled" if stars>=2 else "check",Icons.GOLD if stars>=2 else INK); b.expand_icon=true; b.add_theme_constant_override("icon_max_width",12)
    var done=StyleBoxFlat.new(); done.bg_color=Color("f1e3bb") if stars==3 else Color("dce9d9"); done.set_corner_radius_all(12); done.set_content_margin_all(4)
    b.add_theme_stylebox_override("normal",done)
   elif id==Progress.unlocked(): primary(b)
   b.disabled=id>Progress.unlocked()
   b.tooltip_text="Repair %d · %s"%[id,Progress.levels[id-1].name]
- icon_label("Gold tiles mark your best 3-star repairs.","star",null,14)
+ icon_label("Gold tiles mark your best 3-star repairs.","star_filled",null,14,Icons.GOLD)
  label("Mastery is optional: restore, try without hints, then aim for a smooth first run.",14)
 func milestones() -> void:
  clear_page("milestones"); header("Little wins, lasting progress","Your milestones")
- icon_label("%d mastery stars collected"%Progress.star_count(),"star",null,18)
+ icon_label("%d mastery stars collected"%Progress.star_count(),"star_filled",null,18,Icons.GOLD)
  label("Mastery: 1 star for a repair, 2 without hints, 3 on your first Run without hints in a visit. Replay any restored stage to improve.",15)
  for goal in Progress.MILESTONES:
   var section=card()
@@ -452,18 +452,30 @@ func chime() -> void:
   samples.encode_s16(i*2,sample)
  wav.data=samples; tone.stream=wav; tone.play()
 func completion() -> void:
- clear_page("completion"); header("Restored with care",level.name+" restored")
+ var district=int(level.district)
+ var count=Progress.project_parts(district)
+ var project_name: String=Progress.districts[district].project
+ clear_page("completion"); header("Daily replay complete" if daily else "Repair %02d complete"%int(level.id),project_name)
  var celebration=card()
- var repair=Repair.new(); repair.district=int(level.district); repair.fixed_object=true; celebration.add_child(repair)
+ var repair=Repair.new(); repair.district=district; repair.completed_parts=count; repair.animate_new_part=completed_first and not daily; celebration.add_child(repair)
+ if count==20:
+  icon_label("20 / 20 parts · Project complete!","check",celebration,16)
+ elif completed_first and not daily:
+  var piece: Dictionary=repair.parts[maxi(0,count-1)]
+  label("%d / 20 parts · %s"%[count,piece.name],14,celebration)
+ else:
+  label("%d / 20 parts · %s"%[count,"Daily replays keep your project progress." if daily else "Complete new repairs to add a part."],14,celebration)
+ var bar=ProgressBar.new(); bar.max_value=20; bar.value=count; bar.show_percentage=false; bar.custom_minimum_size.y=6
+ var track=StyleBoxFlat.new(); track.bg_color=Color("e4e8dc"); track.set_corner_radius_all(3)
+ var fill=track.duplicate(); fill.bg_color=Color("789d7c")
+ bar.add_theme_stylebox_override("background",track); bar.add_theme_stylebox_override("fill",fill); celebration.add_child(bar)
  if not daily:
   var stars_row=row(celebration)
   for i in range(3):
-   var star=TextureRect.new(); star.texture=Icons.get_icon("star",Color("b78c33") if i<earned_stars else Color("b5beb1"))
+   var star=TextureRect.new(); star.texture=Icons.get_icon("star_filled" if i<earned_stars else "star",Icons.GOLD if i<earned_stars else Color("b5beb1"))
    star.custom_minimum_size=Vector2(26,26); star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; star.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; stars_row.add_child(star)
   label("%d / 3 mastery"%earned_stars,15,stars_row).autowrap_mode=TextServer.AUTOWRAP_OFF
-  label("Replay to try for a smooth, hint-free run." if earned_stars<3 else "A smooth, hint-free repair. Lovely work!",14,celebration)
- icon_label("A little care goes a long way.","spark",celebration,18)
- icon_label("100 coins added to your workshop" if completed_first else "Already restored · beautifully done","coin" if completed_first else "check",celebration,15)
+ icon_label("100 coins earned" if completed_first else "Replay complete · Progress saved","coin" if completed_first else "check",celebration,15)
  if daily or int(level.id)==Progress.levels.size():
   if int(level.id)==Progress.levels.size() and not daily: label("All %d repairs complete. Enjoy your town!"%Progress.levels.size(),21)
   primary(button("Return to town",home,null,"town"))

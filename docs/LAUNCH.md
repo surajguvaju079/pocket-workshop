@@ -13,6 +13,7 @@ Draw conveyor routes, guide materials through saw, polish, and tinting stations,
 
 • 100 stages across five workshop districts
 • Drag-to-build routes and a tinting station
+• Restore a workshop object piece by piece across each district
 • Optional mastery stars and seven milestone rewards
 • Untimed play with free retries, Undo, and Reset
 • Coins to decorate your neighborhood
@@ -28,7 +29,7 @@ No lives to wait for and no account to create. Advertising rewards require an in
 
 Record authentic gameplay with `godot4 --path . --script res://tests/promo.gd --write-movie build/repair-hook.avi --fixed-fps 30 -- --hook=repair`. Repeat with `--hook=route` and `--hook=town`, using a matching output filename. These are local lossless AVI captures; transcode for social platforms in your video editor.
 
-1. Repair: show the broken chair, lay the short conveyor route, run it, then reveal the restored chair. Caption for editing: “A little puzzle. A new life.”
+1. Repair: show the broken chair, lay the short conveyor route, run it, then reveal the first restored leg segment. Caption for editing: “A little puzzle. A new life.”
 2. Route: show a processing puzzle, add arrows one by one, and run the material through the saw and polish station. Caption: “Can you find the route?”
 3. Town: solve the first repair, reveal its restoration, then show the town. Caption: “One repair at a time.”
 

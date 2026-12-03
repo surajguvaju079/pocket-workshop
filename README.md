@@ -16,6 +16,8 @@ Choose an arrow and tap empty cells to place conveyors. Tap an existing conveyor
 
 Drag across neighboring cells to build a route with automatic turns. One Undo removes the entire stroke. Tap to place/rotate individual belts; tap fixed tiles to inspect them. T = tint, S = saw, P = polish. Recipes and exit arrows stay visible. The district picker keeps the stage map compact.
 
+Each district restores one shared object over 20 first-time stage completions: a chair, bicycle, street lamp, radio, or fountain. The first chair stage restores half a leg; later stages add the remaining legs, seat and backrest. Replays and daily rewards do not add object parts. Earned mastery stars are solid gold; unearned stars remain outlines. Project progress is derived from existing completed-stage saves.
+
 Mastery is optional: one star for a clear, two without hints, three on the first Run without hints in the current visit. Replays keep the highest personal best and never repeat the base completion reward. Milestones pay once when explicitly claimed. Existing saves keep their completed levels and balances; a 60-stage completion unlocks stage 61.
 
 The interface uses consistent vector icons, grouped cards and compact puzzle controls. Scrollbar tracks are hidden; longer screens still support vertical touch scrolling. Shop purchases and visibility changes keep your position in the collection.

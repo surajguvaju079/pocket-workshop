@@ -1,6 +1,8 @@
 extends RefCounted
 # Small, code-native SVG icons keep navigation crisp at every screen density.
+const GOLD = Color("e7b63f")
 const PATHS = {
+ "star_filled": '<path d="m12 2 3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1Z" fill="currentColor"/>',
  "paint": '<path d="M4 3h13v7H4zM17 5h3v8h-8v4M10 17h4v5h-4z"/>',
  "star": '<path d="m12 2 3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1Z"/>',
  "hand": '<path d="M9 12V4a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v5c0 4-3 7-7 7h-2c-3 0-5-2-7-5l-3-5a2 2 0 0 1 3-2l4 4"/>',
@@ -37,7 +39,7 @@ static var cache: Dictionary = {}
 static func get_icon(name: String, color: Color=Color("234b44")) -> Texture2D:
  var key=name+color.to_html()
  if cache.has(key): return cache[key]
- var source='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg>'%[color.to_html(false),PATHS.get(name,PATHS.help)]
+ var source='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#%s" color="#%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg>'%[color.to_html(false),color.to_html(false),PATHS.get(name,PATHS.help)]
  var bitmap=Image.new()
  bitmap.load_svg_from_string(source,2.0)
  var texture=ImageTexture.create_from_image(bitmap)

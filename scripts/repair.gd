@@ -1,62 +1,108 @@
 extends Control
+# One permanently restored component per first-time campaign clear.
 var district := 0
-var fixed_object := false
+var completed_parts := 0
+var animate_new_part := false
+var visible_parts := 0.0
 var elapsed := 0.0
+var reduced_motion := false
+var parts: Array = []
+
+static func line_piece(name: String, a: Vector2, b: Vector2, color: String, width: float=8) -> Dictionary:
+ return {"name":name,"shape":"line","a":a,"b":b,"color":Color(color),"width":width}
+static func rect_piece(name: String, rect: Rect2, color: String) -> Dictionary:
+ return {"name":name,"shape":"rect","rect":rect,"color":Color(color)}
+static func arc_piece(name: String, center: Vector2, radius: float, start: float, end: float, color: String, width: float=5) -> Dictionary:
+ return {"name":name,"shape":"arc","center":center,"radius":radius,"start":start,"end":end,"color":Color(color),"width":width}
+static func disc_piece(name: String, center: Vector2, radius: float, color: String) -> Dictionary:
+ return {"name":name,"shape":"disc","center":center,"radius":radius,"color":Color(color)}
+static func build_parts(which: int) -> Array:
+ var result: Array=[]
+ match which:
+  0:
+   # Start with exactly half a leg; build supporting legs, seat, then the back.
+   for leg in [Vector2(-43,50),Vector2(40,50),Vector2(-27,36),Vector2(24,36)]:
+    var top=Vector2(leg.x,0)
+    var middle=leg.lerp(top,0.5)
+    var side=["Front left","Front right","Back left","Back right"][int(result.size()/2)]
+    result.append(line_piece(side+" leg · lower half",leg,middle,"bc7954",8))
+    result.append(line_piece(side+" leg · upper half",middle,top,"bc7954",8))
+   for i in range(4): result.append(rect_piece("Seat · board %d"%(i+1),Rect2(-55+i*28,-6,28,14),"eab57c"))
+   for x in [-43,40]:
+    result.append(line_piece("Back support · lower half",Vector2(x,-4),Vector2(x,-31),"bc7954",7))
+    result.append(line_piece("Back support · upper half",Vector2(x,-31),Vector2(x,-58),"bc7954",7))
+   for i in range(4): result.append(rect_piece("Backrest · slat %d"%(i+1),Rect2(-47,-58+i*10,91,7),"eab57c"))
+  1:
+   for x in [-65,65]:
+    for i in range(4): result.append(arc_piece("Wheel · section %d"%(i+1),Vector2(x,19),31,-PI/2+i*PI/2,-PI/2+(i+1)*PI/2,"294e46",5))
+   var points=[Vector2(-65,19),Vector2(-28,-27),Vector2(7,19),Vector2(-65,19),Vector2(35,-27),Vector2(65,19),Vector2(35,-27),Vector2(-28,-27)]
+   for i in range(points.size()-1): result.append(line_piece("Frame · tube %d"%(i+1),points[i],points[i+1],"de8d67",5))
+   result.append(line_piece("Seat",Vector2(-39,-33),Vector2(-16,-33),"bc7954",6))
+   result.append(line_piece("Handlebar stem",Vector2(35,-27),Vector2(31,-46),"bc7954",5))
+   result.append(line_piece("Handlebar",Vector2(31,-46),Vector2(49,-46),"bc7954",5))
+   result.append(line_piece("Pedal crank",Vector2(7,19),Vector2(17,26),"294e46",3))
+   result.append(line_piece("Pedal",Vector2(13,26),Vector2(23,26),"294e46",4))
+  2:
+   for i in range(4): result.append(rect_piece("Base · section %d"%(i+1),Rect2(-20+i*10,49,10,10),"bc7954"))
+   for i in range(8): result.append(line_piece("Lamp post · section %d"%(i+1),Vector2(0,49-i*12),Vector2(0,37-i*12),"31594e",9))
+   for i in range(3): result.append(line_piece("Lamp arm · section %d"%(i+1),Vector2(i*10,-47),Vector2((i+1)*10,-47),"31594e",7))
+   for i in range(3): result.append(arc_piece("Shade · section %d"%(i+1),Vector2(30,-28),19,-PI/2+i*TAU/3,-PI/2+(i+1)*TAU/3,"c19755",5))
+   result.append(line_piece("Lamp hook",Vector2(30,-47),Vector2(30,-40),"31594e",5))
+   result.append(disc_piece("Warm light",Vector2(30,-28),15,"f7ce78"))
+  3:
+   for i in range(4): result.append(rect_piece("Radio case · panel %d"%(i+1),Rect2(-68+(i%2)*68,-40+int(i/2)*46,68,46),"bf8767"))
+   for i in range(4): result.append(arc_piece("Speaker · section %d"%(i+1),Vector2(-26,7),26,i*PI/2,(i+1)*PI/2,"31594e",5))
+   for i in range(4): result.append(line_piece("Speaker grille · strip %d"%(i+1),Vector2(-44,-6+i*9),Vector2(-8,-6+i*9),"31594e",4))
+   for i in range(2): result.append(rect_piece("Tuning display · half %d"%(i+1),Rect2(14+i*20,-25,20,20),"f5d58c"))
+   result.append(disc_piece("Volume dial",Vector2(25,20),9,"f5d58c"))
+   result.append(disc_piece("Tuning dial",Vector2(49,20),6,"e2b1c5"))
+   result.append(line_piece("Antenna · lower half",Vector2(42,-40),Vector2(54,-53),"31594e",3))
+   result.append(line_piece("Antenna · upper half",Vector2(54,-53),Vector2(65,-65),"31594e",3))
+   for x in [-50,42]: result.append(rect_piece("Radio foot",Rect2(x,52,12,6),"31594e"))
+  4:
+   for i in range(4): result.append(rect_piece("Basin · section %d"%(i+1),Rect2(-58+i*29,22,29,16),"a8c9be"))
+   for i in range(4): result.append(line_piece("Pedestal · section %d"%(i+1),Vector2(0,22-i*15),Vector2(0,7-i*15),"648d81",12))
+   for i in range(4): result.append(arc_piece("Upper bowl · section %d"%(i+1),Vector2(0,-30),34,i*PI/4,(i+1)*PI/4,"a8c9be",8))
+   for x in [-25,25]:
+    for i in range(2): result.append(line_piece("Water stream · half %d"%(i+1),Vector2(x,-27+i*23),Vector2(x,-4+i*23),"8cbcc2",3))
+   for i in range(4): result.append(arc_piece("Finial · section %d"%(i+1),Vector2(0,-45),9,i*PI/2,(i+1)*PI/2,"e2b1c5",5))
+ return result
+
 func _ready() -> void:
  custom_minimum_size=Vector2(0,150)
  mouse_filter=Control.MOUSE_FILTER_IGNORE
+ reduced_motion=get_node("/root/Progress").data.settings.reduced_motion
+ parts=build_parts(district)
+ completed_parts=clampi(completed_parts,0,parts.size())
+ visible_parts=completed_parts
+ if animate_new_part and completed_parts>0 and not reduced_motion:
+  visible_parts=completed_parts-1
+  var fill=create_tween()
+  fill.tween_method(func(value: float): visible_parts=value; queue_redraw(),float(completed_parts-1),float(completed_parts),0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 func _process(delta: float) -> void:
- if Progress.data.settings.reduced_motion: return
+ if reduced_motion: return
  elapsed+=delta
- if elapsed<2: queue_redraw()
+ if elapsed<2 and completed_parts==parts.size(): queue_redraw()
 func _draw() -> void:
  var center=Vector2(size.x/2,76)
- draw_ellipse_shadow(center+Vector2(0,52))
- var c=Color("bc7954")
- if district==0:
-  draw_line(center+Vector2(-46,0),center+Vector2(-46,50),c,9)
-  if fixed_object: draw_line(center+Vector2(38,0),center+Vector2(38,50),c,9)
-  else: draw_line(center+Vector2(55,32),center+Vector2(88,45),c,9)
-  draw_rect(Rect2(center+Vector2(-55,-6),Vector2(104,14)),Color("eab57c"))
-  draw_line(center+Vector2(-46,-2),center+Vector2(-46,-58),c,8)
-  draw_line(center+Vector2(38,-2),center+Vector2(38,-58),c,8)
-  draw_rect(Rect2(center+Vector2(-50,-57),Vector2(92,26)),Color("eab57c"))
- elif district==1:
-  for offset in [-65,65]: draw_arc(center+Vector2(offset,19),32,0,TAU,40,Color("294e46"),5,true)
-  var points=[Vector2(-65,19),Vector2(-28,-27),Vector2(7,19),Vector2(-65,19),Vector2(35,-27),Vector2(65,19),Vector2(35,-27),Vector2(-28,-27)]
-  for i in range(points.size()-1): draw_line(center+points[i],center+points[i+1],Color("de8d67"),5,true)
-  draw_line(center+Vector2(-36,-33),center+Vector2(-16,-33),c,6)
-  draw_line(center+Vector2(35,-27),center+Vector2(31,-46),c,5)
-  draw_line(center+Vector2(31,-46),center+Vector2(49,-46),c,5)
- elif district==3:
-  var body=StyleBoxFlat.new(); body.bg_color=Color("bf8767"); body.set_corner_radius_all(12)
-  draw_style_box(body,Rect2(center+Vector2(-68,-40),Vector2(136,92)))
-  draw_circle(center+Vector2(-26,7),26,Color("31594e"))
-  for i in range(5): draw_line(center+Vector2(-43,i*8-9),center+Vector2(-9,i*8-9),Color("8da58a"),2)
-  draw_rect(Rect2(center+Vector2(14,-25),Vector2(39,20)),Color("f5d58c"))
-  draw_circle(center+Vector2(25,20),9,Color("f5d58c")); draw_circle(center+Vector2(49,20),6,Color("e2b1c5"))
-  draw_line(center+Vector2(42,-40),center+Vector2(65,-65),Color("31594e"),3)
- elif district==4:
-  draw_ellipse_shadow(center+Vector2(0,32))
-  draw_rect(Rect2(center+Vector2(-58,22),Vector2(116,16)),Color("a8c9be"))
-  draw_line(center+Vector2(0,22),center+Vector2(0,-38),Color("648d81"),12)
-  draw_arc(center+Vector2(0,-30),34,0,PI,24,Color("a8c9be"),8,true)
-  for offset in [-25,25]:
-   draw_line(center+Vector2(offset,-30),center+Vector2(offset,18),Color("8cbcc2"),3)
-  draw_circle(center+Vector2(0,-45),9,Color("e2b1c5"))
- else:
-  draw_line(center+Vector2(0,55),center+Vector2(0,-48),Color("31594e"),9)
-  draw_line(center+Vector2(0,-48),center+Vector2(30,-48),Color("31594e"),7)
-  draw_circle(center+Vector2(30,-32),19,Color("f7ce78"))
-  draw_rect(Rect2(center+Vector2(-20,51),Vector2(40,9)),c)
- if fixed_object:
+ var shadow=PackedVector2Array()
+ for i in range(40): shadow.append(center+Vector2(cos(i*TAU/40)*100,52+sin(i*TAU/40)*8))
+ draw_colored_polygon(shadow,Color("e6e7dc"))
+ for i in range(parts.size()):
+  var fraction=clampf(visible_parts-i,0.0,1.0)
+  if fraction<=0: break
+  var piece: Dictionary=parts[i]
+  match piece.shape:
+   "line": draw_line(center+piece.a,center+piece.a.lerp(piece.b,fraction),piece.color,piece.width,true)
+   "rect":
+    var rect: Rect2=piece.rect
+    draw_rect(Rect2(center+rect.position,Vector2(rect.size.x*fraction,rect.size.y)),piece.color)
+   "arc": draw_arc(center+piece.center,piece.radius,piece.start,lerpf(piece.start,piece.end,fraction),24,piece.color,piece.width,true)
+   "disc": draw_circle(center+piece.center,piece.radius*sqrt(fraction),piece.color)
+ if completed_parts==parts.size() and visible_parts>=parts.size():
   for i in range(7):
    var angle=float(i)*TAU/7
-   var p=center+Vector2(cos(angle)*125,sin(angle)*57)
-   var radius=3+sin(elapsed*4+i)*1.5
-   draw_line(p-Vector2(radius,0),p+Vector2(radius,0),Color("d7a74f"),2)
-   draw_line(p-Vector2(0,radius),p+Vector2(0,radius),Color("d7a74f"),2)
-func draw_ellipse_shadow(center: Vector2) -> void:
- var points=PackedVector2Array()
- for i in range(40): points.append(center+Vector2(cos(i*TAU/40)*100,sin(i*TAU/40)*8))
- draw_colored_polygon(points,Color("dedfd0"))
+   var point=center+Vector2(cos(angle)*125,sin(angle)*57)
+   var radius=3.0 if reduced_motion else 3+sin(elapsed*4+i)*1.5
+   draw_line(point-Vector2(radius,0),point+Vector2(radius,0),Color("d7a74f"),2)
+   draw_line(point-Vector2(0,radius),point+Vector2(0,radius),Color("d7a74f"),2)

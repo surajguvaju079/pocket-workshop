@@ -1,5 +1,7 @@
 extends SceneTree
 const Puzzle=preload("res://scripts/puzzle.gd")
+const RepairView=preload("res://scripts/repair.gd")
+const Icons=preload("res://scripts/ui_icons.gd")
 class FakeAd extends RewardedAd:
  var listener: OnUserEarnedRewardListener
  func _init(): super(1)
@@ -44,11 +46,13 @@ func run() -> void:
  check(progress.complete(1,false),"First completion failed")
  check(not progress.complete(1,false),"Duplicate completion granted")
  check(progress.data.coins==100,"Base coins wrong")
+ check(progress.project_parts(0)==1,"Replay duplicated a project part")
  check(progress.grant("double:1",100),"Double grant failed")
  check(not progress.grant("double:1",100),"Duplicate rewarded callback granted")
  check(progress.data.coins==200,"Double total wrong")
  check(progress.complete(1,true),"Daily failed")
  check(not progress.complete(1,true),"Duplicate daily granted")
+ check(progress.project_parts(0)==1,"Daily replay advanced the shared object")
  check(progress.purchase("0_1",300),"Purchase failed")
  check(not progress.purchase("0_1",300),"Duplicate purchase succeeded")
  check(not progress.purchase("0_2",1000),"Insufficient funds succeeded")
@@ -73,6 +77,13 @@ func run() -> void:
  check(not "unowned" in progress.data.hidden_decorations,"Unowned decoration toggled")
  # Expansion mechanics, backward compatibility and optional progression.
  check(progress.levels.size()==100 and progress.districts.size()==5,"Campaign expansion count incorrect")
+ for district in range(5): check(RepairView.build_parts(district).size()==20,"Project does not have 20 repairable components")
+ var chair=RepairView.build_parts(0)
+ check(chair[0].shape=="line" and is_equal_approx(chair[0].a.distance_to(chair[0].b),25.0) and chair[1].a==chair[0].b,"First chair stages do not build a leg in two halves")
+ var filled=Icons.get_icon("star_filled",Icons.GOLD).get_image()
+ var outline=Icons.get_icon("star",Icons.GOLD).get_image()
+ check(filled.get_pixel(24,24).a>0.9 and outline.get_pixel(24,24).a<0.1,"Earned star center is not filled")
+ check(filled.get_pixel(24,24).r>0.8 and filled.get_pixel(24,24).g>0.5,"Earned star is not gold")
  var tint=progress.levels[60].duplicate(true)
  tint.deliveries[0].recipe=[]
  check(not Puzzle.simulate(tint,tint.solution).ok,"Tint processing was not required")
@@ -83,12 +94,14 @@ func run() -> void:
  old.completed=range(1,61); old.coins=4321; old.hint_credits=4
  progress.data=old; progress.save(); progress.load_save()
  check(progress.unlocked()==61,"Existing 60-stage save did not unlock Color Studio")
+ check(progress.project_parts(0)==20 and progress.project_parts(2)==20 and progress.project_parts(3)==0,"Legacy progress did not restore the correct project parts")
  check(progress.data.coins==4321 and progress.data.hint_credits==4 and progress.data.records.is_empty(),"Legacy migration lost balances or defaults")
  progress.data=progress.fresh()
  check(not progress.claim_milestone("first"),"Locked milestone paid coins")
  check(not progress.complete(100,false),"Locked repair granted completion")
  for id in range(1,101): check(progress.complete(id,false),"Expansion progression blocked at %d"%id)
  check(progress.unlocked()==100 and progress.data.coins==10000,"Full campaign rewards or final unlock incorrect")
+ for district in range(5): check(progress.project_parts(district)==20,"Completed district did not finish its object")
  check(progress.record_clear(100,1,0)==3,"Smooth unaided repair did not earn 3 stars")
  check(progress.record_clear(100,2,0)==2,"Unaided retry did not earn 2 stars")
  check(progress.record_clear(100,1,1)==1,"Hint-assisted repair did not earn 1 star")
