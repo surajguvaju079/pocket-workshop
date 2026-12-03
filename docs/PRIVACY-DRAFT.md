@@ -1,11 +1,13 @@
-# Pocket Workshop privacy policy — owner review required
+# Pocket Workshop privacy policy
 
-Pocket Workshop stores puzzle progress, coins, and decoration choices on your device. The game does not require an account. Uninstalling normally removes this local data.
+Published policy: [https://surajguvaju.com.np/pocket-workshop/privacy-policy](https://surajguvaju.com.np/pocket-workshop/privacy-policy)
 
-Rewarded, banner, and interstitial advertising use Google AdMob and Google's consent platform. These services may process device identifiers, advertising interactions, diagnostics, and other information described in Google's privacy disclosures. Advertising privacy choices are available in Settings when required by the consent platform.
+Effective and last updated: December 3, 2026.
 
-This closed-test build does not include Firebase Analytics or transmit gameplay analytics. Local diagnostic logs may include gameplay and ad callback events. AdMob may collect information independently of those local logs. See https://policies.google.com/privacy for Google's policy.
+Developer: Suraj Guvaju. Privacy contact: surajguvaju.programmer@gmail.com.
 
-Coins cannot be redeemed for money. This game is designed for adults.
+The portfolio hosts the policy at `src/app/pocket-workshop/privacy-policy/page.tsx`, with a footer link and sitemap entry. Published in portfolio commit `6617c61`; verified HTTPS 200 and matching policy content.
 
-Before publishing this policy, the owner must add the controller's name, contact address, effective date, applicable retention/deletion information, and any jurisdiction-specific rights, and confirm that it accurately describes the production SDK configuration.
+The policy covers local progress and backup saves, AdMob rewarded/banner/interstitial ads, UMP privacy choices, advertising data collection and sharing, support correspondence, retention/deletion, adult audience, and privacy requests. Firebase Analytics is excluded from the current build.
+
+`gameplay/privacy_policy_url` points to this policy for the in-game Settings link. Use the same URL in Play Console. Review and update the policy when the app's SDKs, audience, or data practices change.

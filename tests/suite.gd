@@ -76,12 +76,32 @@ func run() -> void:
  var help_dialog=game.get_child(game.get_child_count()-1)
  check(help_dialog.size.x<=game.get_viewport_rect().size.x,"Help dialog exceeds phone width")
  help_dialog.queue_free()
- game.level_map(); game.shop(); game.settings(); game.ad_diagnostics(); game.open_level(1)
+ root.size=Vector2i(360,800); root.content_scale_size=Vector2i(360,800)
+ game.level_map(); game.shop()
+ await process_frame
+ await process_frame
+ game.scroll.scroll_vertical=300
+ await process_frame
+ check(game.scroll.scroll_vertical>0,"Hidden scrollbars prevented scrolling through the shop")
+ check(not game.scroll.get_v_scroll_bar().visible and not game.scroll.get_h_scroll_bar().visible,"Scrollbar track visible on phone")
+ var shop_position=game.scroll.scroll_vertical
+ game.refresh_shop()
+ await process_frame
+ await process_frame
+ check(game.scroll.scroll_vertical==shop_position,"Shop update lost reading position")
+ game.settings(); game.ad_diagnostics(); game.open_level(1)
+ await process_frame
+ await process_frame
+ check(game.coin_label.size.y<48,"Coin badge wraps on phone")
+ check(game.run_button.get_global_rect().end.y<=game.get_viewport_rect().size.y-20,"Run is below the phone viewport")
+ check(game.run_button.get_global_rect().end.x<=game.get_viewport_rect().size.x-20,"Puzzle controls overflow horizontally")
  check(game.undo_button.disabled,"Undo initially enabled")
  game.tool_buttons[2].pressed.emit()
  check(game.direction==2 and not game.erase,"Direction tool selection failed")
  game.tool_buttons[4].pressed.emit()
  check(game.erase,"Erase selection failed")
+ game.edit_cell("1,1")
+ check(game.history.is_empty(),"Erasing an empty cell created an Undo step")
  game.erase=false; game.direction=1
  await process_frame
  game.edit_cell("1,1"); check(game.board.has("1,1"),"Tap did not place conveyor")

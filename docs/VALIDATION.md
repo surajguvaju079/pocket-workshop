@@ -2,9 +2,11 @@
 
 Validated on 2026-12-03 with Godot 4.5 stable:
 
-- Regression suite: 285 checks, zero failures. Includes all 60 reference solutions, original reward/persistence checks, legacy-save acceptance, decoration visibility, selected tools, disabled Undo, live hint pricing, phone-width help, stale rewarded dismissal protection, interstitial eligibility/cooldown/session caps/rewarded suppression, unavailable/failure navigation and duplicate dismissal protection.
-- Graphical capture succeeds for town, puzzle, completion, map, shop and settings at 432×900 and 360×800. Contrast/reduced-motion puzzles and simulated reserved-banner space captured at both sizes. Small-phone puzzle board, direction tools and Run fit together.
-- Visually inspected town, small-phone puzzle and shop, stronger-contrast puzzle, phone-width help popup and feature graphic. Help popup uses the cream Window style for readable text. Native banners were not rendered on desktop; reserved-space capture is a layout check only.
+- Regression suite: 292 checks, zero failures. Includes all 60 reference solutions, original reward/persistence checks, legacy-save acceptance, decoration visibility, selected tools, disabled Undo, live hint pricing, phone-width help, stale rewarded dismissal protection, interstitial eligibility/cooldown/session caps/rewarded suppression, unavailable/failure navigation and duplicate dismissal protection.
+- UI refresh: both scrollbar tracks are hidden; long shop screens remain scrollable. The suite checks retained shop position, empty-erase behavior, narrow coin badges and on-screen puzzle controls at 360×800.
+- Added code-native SVG icons, coin badges, grouped district/decoration/settings cards, selected tool styling and compact completion rewards.
+- Graphical capture succeeds for town, puzzle, completion, map, shop and settings at 432×900 and 360×800. Contrast/reduced-motion puzzles, paired deliveries, shop end-of-scroll and simulated reserved-banner space captured at both sizes. Small-phone puzzle board, direction tools and Run fit together.
+- Visually inspected town, small-phone puzzle and shop, stronger-contrast puzzle, phone-width help popup and feature graphic. Help popup uses the cream Window style for readable text. Refreshed home, puzzle, paired puzzle, shop end, completion, map and settings were inspected after the UI refresh. Native banners were not rendered on desktop; reserved-space capture is a layout check only.
 - Generated store icon (512×512) and feature graphic (1024×500), opaque PNGs. Screenshot generator and artwork generator are reproducible.
 - Godot editor import passed with environment warnings about unavailable Android build tools and optional iOS addon download. Graphical runs report environment XKB/VSync warnings.
 - ShipThis 0.1.62 installed; network-enabled dry run fails because no game is configured in this directory. No source upload or build was performed.

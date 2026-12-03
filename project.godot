@@ -40,7 +40,7 @@ enabled=PackedStringArray("res://addons/admob/plugin.cfg")
 
 [gameplay]
 
-privacy_policy_url=""
+privacy_policy_url="https://surajguvaju.com.np/pocket-workshop/privacy-policy"
 
 ads/rewarded_android_unit_id="ca-app-pub-3940256099942544/5224354917"
 ads/banner_android_unit_id="ca-app-pub-3940256099942544/9214589741"

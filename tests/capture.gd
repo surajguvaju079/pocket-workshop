@@ -13,6 +13,7 @@ func setup() -> void:
  game=load("res://scenes/main.tscn").instantiate(); root.add_child(game)
  for dimensions in [Vector2i(432,900),Vector2i(360,800)]:
   root.size=dimensions; root.content_scale_size=dimensions
+  progress.data=progress.fresh()
   var suffix="-%dx%d"%[dimensions.x,dimensions.y]
   game.home(); await shot("town"+suffix)
   game.open_level(1); await shot("puzzle"+suffix)
@@ -22,9 +23,11 @@ func setup() -> void:
   game.board=game.level.solution.duplicate(); await game.run_puzzle(); await shot("repair"+suffix)
   game.level_map(); await shot("map"+suffix)
   game.shop(); await shot("shop"+suffix)
+  game.scroll.set_deferred("scroll_vertical",99999); await shot("shop-end"+suffix)
   game.settings(); await shot("settings"+suffix)
   progress.data.settings.contrast=true; progress.data.settings.reduced_motion=true
   game.open_level(21); await shot("accessible-puzzle"+suffix)
+  game.open_level(41); await shot("paired-puzzle"+suffix)
   game.home(); game._banner_height(60); await shot("banner-space"+suffix)
   progress.data.settings.contrast=false; progress.data.settings.reduced_motion=false
  progress.data=backup; progress.save()

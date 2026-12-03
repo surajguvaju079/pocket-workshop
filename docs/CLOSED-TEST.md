@@ -17,7 +17,7 @@ Status: source and store artwork prepared; signed Android bundle and native devi
 2. Configure the owner ShipThis game via `shipthis game wizard android`, including upload signing. Keep credentials outside this repository. Review `shipthis game ship --platform android --dryRun` before uploading files: Godot export exclusions do not control ShipThis's source upload list.
 3. Build without publishing: `shipthis game ship --platform android --follow --skipPublish --download build/pocket-workshop.aab`. Never use demo signing for Play uploads.
 4. Inspect signed bundle/package/version/permissions and SDK dependencies. Confirm Firebase absent and all three ad formats use demo units. Verify native libraries and generated APKs support 16 KB pages, including runtime testing on a 16 KB device/emulator. Confirm current Play API requirements before upload.
-5. Owner publishes a reviewed privacy policy on an owner-controlled public URL, configures `gameplay/privacy_policy_url` in project settings, adds contact details/effective date and confirms target audience. Current draft assumes adults; do not mark it child-directed without reviewing SDK/consent configuration.
+5. Privacy policy is published at https://surajguvaju.com.np/pocket-workshop/privacy-policy and configured in `gameplay/privacy_policy_url`. Developer contact and effective date are included. Owner confirms the policy matches the submitted build and declared target audience; do not mark it child-directed without reviewing SDK/consent configuration.
 6. Complete Play app access (no login), ads declaration (yes), content rating, target audience and Data safety. Include actual AdMob/UMP collection/sharing, not merely local game saves; Firebase is absent. Review packaged SDK behavior before answering forms.
 7. Upload to closed testing, enroll testers, install through Play, run the device matrix below, inspect the pre-launch report, and record build fingerprint/version and results. Do not publish production from this workflow.
 
@@ -40,10 +40,10 @@ Record device, Android version, build, result, and evidence for each:
 - `docs/store/icon-512.png`: opaque 512×512 icon.
 - `docs/store/feature-1024x500.png`: feature graphic with genuine gameplay.
 - `build/*-432x900.png` and `build/*-360x800.png`: actual screen captures; choose gameplay/town/completion for the listing after review.
-- Store text and recruitment draft: LAUNCH.md. Privacy draft: PRIVACY-DRAFT.md.
+- Store text and recruitment draft: LAUNCH.md. Published privacy-policy details: PRIVACY-DRAFT.md.
 
 Release notes: Refreshed cozy visuals, clearer puzzle controls and help, reduced motion and contrast options, decoration previews and visibility controls, and test rewarded/banner/interstitial ads.
 
 ## Current blockers
 
-The ShipThis dry run on 2026-12-03 reports no game configured for this directory. The connected account lists only the separate Tiny Factory game, which was left untouched. The local Godot import reports unavailable Android build tools, and no local export templates were found in the checked standard locations. No signed AAB was generated. Owner signing/account setup, policy hosting/contact information, Play forms and Android test devices remain required. No upload, publishing or tester outreach was performed.
+The ShipThis dry run on 2026-12-03 reports no game configured for this directory. The connected account lists only the separate Tiny Factory game, which was left untouched. The local Godot import reports unavailable Android build tools, and no local export templates were found in the checked standard locations. No signed AAB was generated. Owner signing/account setup, Play forms and Android test devices remain required. Privacy policy hosting/contact information is complete. No upload, publishing or tester outreach was performed.

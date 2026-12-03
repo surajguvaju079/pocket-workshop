@@ -14,6 +14,8 @@ Choose an arrow and tap empty cells to place conveyors. Tap an existing conveyor
 
 60 authored layouts use 20 base route designs, mirrored processing challenges in district two, and paired deliveries in district three. There are three workshop themes, nine decorations, a daily replay after unlocking level 10, first-completion coins, and optional rewarded ads after the first five levels, light town/shop banners, and capped between-repair interstitials. All reference solutions are validated; alternate valid routes are accepted. The content still needs human difficulty testing.
 
+The interface uses consistent vector icons, grouped cards and compact puzzle controls. Scrollbar tracks are hidden; longer screens still support vertical touch scrolling. Shop purchases and visibility changes keep your position in the collection.
+
 Local progress uses an atomic JSON save and backup in Godot's `user://workshop.json`. No account or server is required. Ads and analytics are unavailable on desktop; buttons do not simulate successful ad views. Debug event logs stay on the device. Firebase is excluded from this closed-test build.
 
 ## Checks
