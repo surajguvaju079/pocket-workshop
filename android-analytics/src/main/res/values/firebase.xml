@@ -1,0 +1,6 @@
+<resources>
+    <!-- Replace these with values from the owner's Firebase Android app before building the bridge. -->
+    <string name="google_app_id" translatable="false">UNCONFIGURED</string>
+    <string name="google_api_key" translatable="false">UNCONFIGURED</string>
+    <string name="project_id" translatable="false">UNCONFIGURED</string>
+</resources>

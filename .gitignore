@@ -1,0 +1,9 @@
+.godot/
+android/build/
+build/
+*.keystore
+*.jks
+.gradle/
+android-analytics/build/
+addons/workshop_analytics/bin/
+release-config.json

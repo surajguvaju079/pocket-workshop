@@ -1,0 +1,25 @@
+plugins { id 'com.android.library' version '8.7.3' }
+android {
+ namespace 'com.pocketworkshop.analytics'
+ compileSdk 35
+ defaultConfig { minSdk 24 }
+ compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+ compileOnly 'org.godotengine:godot:4.5.0.stable'
+ implementation 'com.google.firebase:firebase-analytics:22.4.0'
+}
+tasks.register('installBridge', Copy) {
+ dependsOn 'assembleRelease'
+ from 'build/outputs/aar/workshop-analytics-release.aar'
+ into '../addons/workshop_analytics/bin'
+ rename { 'workshop-analytics.aar' }
+}
+
+tasks.register('verifyFirebaseConfiguration') {
+ doLast {
+  if (file('src/main/res/values/firebase.xml').text.contains('UNCONFIGURED'))
+   throw new GradleException('Configure Firebase Android client values in src/main/res/values/firebase.xml first.')
+ }
+}
+tasks.named('preBuild').configure { dependsOn 'verifyFirebaseConfiguration' }

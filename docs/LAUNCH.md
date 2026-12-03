@@ -1,0 +1,43 @@
+# Reviewable launch materials
+
+## Store copy
+
+Title: Pocket Workshop
+
+Short description: Route, repair, relax. Solve cozy puzzles and bring a little town back to life.
+
+Full description:
+A broken chair. A quiet workshop. A route only you can build.
+
+Arrange conveyors, guide materials through machines, and give everyday objects a new life. Start with simple repairs, discover new workshop tools, and restore your neighborhood one thoughtful puzzle at a time.
+
+• 60 levels across three workshop districts
+• Untimed play with free retries, Undo, and Reset
+• Coins to decorate your neighborhood
+• A daily replay challenge after level 10
+• Offline puzzles with local progress saving
+• Optional rewarded ads for extra coins, hints, and a session decoration preview
+• Light banners in town and the shop, plus occasional ads between repairs
+• Reduced motion, stronger tile contrast, and decoration visibility controls
+
+No lives to wait for and no account to create. Advertising rewards require an internet connection and availability. Coins are only usable inside the game.
+
+## Three gameplay video hooks
+
+Record authentic gameplay with `godot4 --path . --script res://tests/promo.gd --write-movie build/repair-hook.avi --fixed-fps 30 -- --hook=repair`. Repeat with `--hook=route` and `--hook=town`, using a matching output filename. These are local lossless AVI captures; transcode for social platforms in your video editor.
+
+1. Repair: show the broken chair, lay the short conveyor route, run it, then reveal the restored chair. Caption for editing: “A little puzzle. A new life.”
+2. Route: show a processing puzzle, add arrows one by one, and run the material through the saw and polish station. Caption: “Can you find the route?”
+3. Town: solve the first repair, reveal its restoration, then show the town. Caption: “One repair at a time.”
+
+The scripts reset to a temporary in-memory save and restore the original save when finished. Do not interrupt recording if preserving that save matters; use a disposable profile for capture work.
+
+## Recruitment post draft
+
+“I’m testing Pocket Workshop, a small untimed Android puzzle game about routing materials and fixing everyday objects. I’m looking for adult casual puzzle players to try the first 12 levels and tell me where the controls or difficulty are confusing. Retries are free; rewarded ads are optional, with light banners and occasional ads between repairs. Happy to share a testing link if this community permits it.”
+
+Add the actual testing link after the owner's Play testing track is ready. Review community promotion rules before posting. No outreach has been sent.
+
+## Measurement
+
+Compare hook click-through and install conversion within the same audience and budget. Record source for each cohort. Review tutorial completion, level completion/retries, D1/D7, hints, purchases, ad starts/rewards/failures, and AdMob impressions/revenue. Firebase is excluded from the current closed test. Use local feedback and Play reports; do not claim measured gameplay retention without a validated collection mechanism.
