@@ -1,4 +1,21 @@
-# Validation record — 0.3.0
+# Validation record — 0.4.0
+
+Validated on 2026-12-03 with Godot 4.5 stable and Python 3:
+
+- Independent unique-route validator: **100 stages, exactly one legal route layout each**. Search is exhaustive when reporting one solution, stops at two when ambiguity is found, and fails on a search limit. Per-stage visible-rule hashes and results are in UNIQUE-ROUTES.json.
+- Python solver tests: **9 passed**, including exhaustive placement-oracle comparisons on 19 small-board fixtures, zero/one/multiple solutions, checkpoint order, entrance direction, paired routes and timeout handling. The counter never reads reference solutions.
+- Godot suite: **621 checks, zero failures**, clean shutdown. All 100 reference boards satisfy the new rules. Fixtures verify missed/reversed/other-material checkpoints, wrong machine entrances, insufficient counts, unused padding belts and acceptance based on visible rules.
+- UI checks include tapping checkpoint badges to place belts, tapping blue entrance markers for help, keeping Run visible at 360×800, and preserving balances while removing obsolete saved placements on newly blocked cells.
+- Visual captures reviewed at 360×800 and 432×900: checkpoint tutorial, directional entrances, advanced paired recipes, numeric checkpoint badges, help and existing project-restoration screens. Both scrollbar tracks remain hidden.
+- Content hardening adds 28 targeted walls across the campaign, with up to three checkpoints per material. Checkpoints begin at stage 4; marked entrances begin at stage 26. Stage IDs and reference routes are retained; existing completion/mastery/project progress is preserved. Expansion regeneration was verified byte-for-byte reproducible.
+- Version is 0.4.0/code 4. Store copy and current artwork updated. No Android AAB or Play upload was produced in this task.
+
+Physical Android input/ads testing and human difficulty testing remain pending. Uniqueness is verified against the implemented rules; it does not establish how challenging each stage feels to players.
+
+---
+
+## Previous 0.3.0 validation
+
 
 Validated on 2026-12-03 with Godot 4.5 stable:
 

@@ -1,7 +1,8 @@
-"""Reproduce the 40-stage expansion. Keeps the original 60 layouts unchanged."""
+"""Reproduce the expansion, then add and verify visible unique-route constraints."""
 import json
 import random
 from pathlib import Path
+from harden_campaign import harden_levels
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTIONS = [(0, -1), (1, 0), (0, 1), (-1, 0)]
@@ -91,8 +92,9 @@ def main():
         levels.append(stage(ident,paths,recipes,names[offset], min(5,1+offset//5) if offset<20 else min(5,3+(offset-20)//7),rng))
     assert levels[:60] == original
     assert len({json.dumps(l['fixed'],sort_keys=True) for l in levels}) == 100
+    harden_levels(levels)
     (ROOT/'data/levels.json').write_text(json.dumps(levels,indent=2)+'\n')
-    print('100 stages: original 60 preserved, 40 new layouts generated deterministically.')
+    print('100 unique-route stages generated; existing IDs and reference routes retained.')
 
 if __name__=='__main__':
     main()

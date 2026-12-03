@@ -34,6 +34,29 @@ func run() -> void:
   check(not Puzzle.simulate(level,{}).ok,"Empty board passed")
   var broken=level.solution.duplicate(); broken.erase(broken.keys()[0])
   check(not Puzzle.simulate(level,broken).ok,"Missing conveyor passed")
+ # Visible-rule fixtures accept all legal routes, independently of a stored reference.
+ var open_stage={"size":3,"inventory":2,"exact_inventory":true,"fixed":{"0,0":{"kind":"source","dir":1,"lane":0},"2,1":{"kind":"bench","lane":0}},"deliveries":[{"start":"0,0","lane":0,"recipe":[],"checkpoints":[]}],"solution":{"1,0":0}}
+ var down_first={"1,0":2,"1,1":1}
+ var right_first={"1,0":1,"2,0":2}
+ check(Puzzle.simulate(open_stage,down_first).ok and Puzzle.simulate(open_stage,right_first).ok,"Legal routes were compared against a hidden reference")
+ open_stage.deliveries[0].checkpoints=["1,1"]
+ check(Puzzle.simulate(open_stage,down_first).ok,"Checkpoint blocked its legal route")
+ check(not Puzzle.simulate(open_stage,right_first).ok,"A route skipped its required checkpoint")
+ open_stage.deliveries[0].checkpoints=["1,1","1,0"]
+ check(not Puzzle.simulate(open_stage,down_first).ok,"Out-of-order checkpoints accepted")
+ open_stage.deliveries[0].checkpoints=[]; open_stage.inventory=3
+ check(not Puzzle.simulate(open_stage,down_first).ok,"A completed route used fewer than the exact belt count")
+ var padded=down_first.duplicate(); padded["0,2"]=1
+ check(not Puzzle.simulate(open_stage,padded).ok,"Unused padding belts satisfied the exact count")
+ open_stage.inventory=1; open_stage.fixed["1,1"]={"kind":"cut","dir":1,"entry_dir":2}
+ open_stage.deliveries[0].recipe=["cut"]
+ check(Puzzle.simulate(open_stage,{"1,0":2}).ok,"Marked machine entrance rejected legal entry")
+ open_stage.fixed["1,1"].entry_dir=1
+ check(not Puzzle.simulate(open_stage,{"1,0":2}).ok,"Wrong machine entrance accepted")
+ var paired={"size":3,"inventory":2,"exact_inventory":true,"fixed":{"0,0":{"kind":"source","dir":1,"lane":0},"2,0":{"kind":"bench","lane":0},"0,2":{"kind":"source","dir":1,"lane":1},"2,2":{"kind":"bench","lane":1}},"deliveries":[{"start":"0,0","lane":0,"recipe":[],"checkpoints":["1,0"]},{"start":"0,2","lane":1,"recipe":[],"checkpoints":["1,2"]}]}
+ check(Puzzle.simulate(paired,{"1,0":1,"1,2":1}).ok,"Paired checkpoint routes rejected")
+ paired.deliveries[0].checkpoints=["1,2"]; paired.deliveries[1].checkpoints=["1,0"]
+ check(not Puzzle.simulate(paired,{"1,0":1,"1,2":1}).ok,"Material passed through another material's checkpoint")
  var level=progress.levels[0]
  var outside=level.solution.duplicate(); outside["1,1"]=0
  check(not Puzzle.simulate(level,outside).ok,"Outside route passed")
@@ -159,6 +182,11 @@ func run() -> void:
  await process_frame
  await process_frame
  check(game.scroll.scroll_vertical==shop_position,"Shop update lost reading position")
+ progress.data.boards["2"]={"1,0":1,"2,0":1,"3,0":1,"4,0":2}
+ var old_coins=progress.data.coins
+ game.open_level(2)
+ check(not game.board.has("2,0") and game.board.has("1,0"),"Rule update did not remove only stale wall placements")
+ check(progress.data.coins==old_coins and progress.data.completed.is_empty(),"Rule update changed rewards or progress")
  game.settings(); game.ad_diagnostics(); game.open_level(1)
  await process_frame
  await process_frame
@@ -226,6 +254,33 @@ func run() -> void:
  await process_frame
  await process_frame
  check(game.content.get_combined_minimum_size().y<=game.scroll.size.y,"Mastery reward pushed completion actions below the phone viewport")
+ game.open_level(4)
+ await process_frame
+ await process_frame
+ var checkpoint=game.level.deliveries[0].checkpoints[0]
+ var marker_tap=InputEventMouseButton.new(); marker_tap.button_index=MOUSE_BUTTON_LEFT
+ marker_tap.position=game.cells[checkpoint].get_global_rect().position+Vector2(9,9); marker_tap.pressed=true
+ Input.parse_input_event(marker_tap); await process_frame
+ marker_tap.pressed=false; Input.parse_input_event(marker_tap); await process_frame
+ check(game.board.has(checkpoint),"Checkpoint badge swallowed the placement tap")
+ check(game.run_button.get_global_rect().end.y<=game.get_viewport_rect().size.y-20,"Checkpoint tutorial hid Run below the phone")
+ game.open_level(26)
+ await process_frame
+ await process_frame
+ var port_cell=""
+ for cell in game.level.fixed:
+  if game.level.fixed[cell].has("entry_dir"): port_cell=cell; break
+ var travel=Vector2(Puzzle.STEPS[int(game.level.fixed[port_cell].entry_dir)])
+ var rect=game.cells[port_cell].get_global_rect()
+ var extent=absf(travel.x)*rect.size.x+absf(travel.y)*rect.size.y
+ marker_tap.position=rect.get_center()-travel*(extent*0.5-2); marker_tap.pressed=true
+ Input.parse_input_event(marker_tap); await process_frame
+ marker_tap.pressed=false; Input.parse_input_event(marker_tap); await process_frame
+ check(game.status.text.contains("blue edge"),"Machine entrance marker swallowed the help tap")
+ game.open_level(100)
+ await process_frame
+ await process_frame
+ check(game.run_button.get_global_rect().end.y<=game.get_viewport_rect().size.y-20,"Advanced rules hid Run below the phone")
  game.home()
  game.queue_free(); await process_frame
  var ads=root.get_node("Ads")

@@ -1,11 +1,11 @@
-# Pocket Workshop 0.3.0 — closed-test handoff
+# Pocket Workshop 0.4.0 — closed-test handoff
 
 Status: source and store artwork prepared; signed Android bundle and native device validation pending. Do not describe this checkout as upload-ready until the gates below pass.
 
 ## Build configuration
 
 - Package: `com.pocketworkshop.game` — owner must confirm ownership before first upload.
-- Version: `0.3.0`, version code `3`. Increase the code if Play already has code 3 or greater.
+- Version: `0.4.0`, version code `4`. Increase the code if Play already has code 4 or greater.
 - Godot 4.5, Android API 36, arm64, signed AAB export.
 - Google demo app/unit IDs for rewarded, adaptive banner and interstitial formats; diagnostics enabled for this test only.
 - Firebase editor/export plugin disabled; bridge source retained but excluded from export.
@@ -13,7 +13,7 @@ Status: source and store artwork prepared; signed Android bundle and native devi
 
 ## Build and upload gates
 
-1. Run import and suite commands in README. Render `tests/capture.gd`; inspect both 432×900 and 360×800 captures. Generate artwork with `python tools/store_assets.py` (requires Pillow).
+1. Run the independent unique-route validator, Python solver tests, Godot import and suite commands in README. Render `tests/capture.gd`; inspect both 432×900 and 360×800 captures. Generate artwork with `python tools/store_assets.py` (requires Pillow).
 2. Configure the owner ShipThis game via `shipthis game wizard android`, including upload signing. Keep credentials outside this repository. Review `shipthis game ship --platform android --dryRun` before uploading files: Godot export exclusions do not control ShipThis's source upload list.
 3. Build without publishing: `shipthis game ship --platform android --follow --skipPublish --download build/pocket-workshop.aab`. Never use demo signing for Play uploads.
 4. Inspect signed bundle/package/version/permissions and SDK dependencies. Confirm Firebase absent and all three ad formats use demo units. Verify native libraries and generated APKs support 16 KB pages, including runtime testing on a 16 KB device/emulator. Confirm current Play API requirements before upload.
@@ -43,7 +43,7 @@ Record device, Android version, build, result, and evidence for each:
 - `build/*-432x900.png` and `build/*-360x800.png`: actual screen captures; choose gameplay/town/completion for the listing after review.
 - Store text and recruitment draft: LAUNCH.md. Published privacy-policy details: PRIVACY-DRAFT.md.
 
-Release notes: 100 stages across five districts, new tinting and mixed-recipe challenges, drag-to-build controls, optional mastery stars, seven coin milestones, and a compact district picker.
+Release notes: 100 unique-solution stages with ordered checkpoints, exact belt counts and marked machine entrances. Shared projects restore piece by piece over a faint outline. Drag-to-build controls, solid gold mastery stars and milestone rewards remain available.
 
 ## Current blockers
 

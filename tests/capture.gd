@@ -35,6 +35,8 @@ func setup() -> void:
   game.scroll.set_deferred("scroll_vertical",99999); await shot("shop-end"+suffix)
   game.settings(); await shot("settings"+suffix)
   progress.data.settings.contrast=true; progress.data.settings.reduced_motion=true
+  game.open_level(4); await shot("checkpoint-puzzle"+suffix)
+  game.open_level(26); await shot("entrance-puzzle"+suffix)
   game.open_level(21); await shot("accessible-puzzle"+suffix)
   game.open_level(41); await shot("paired-puzzle"+suffix)
   progress.data.completed=range(1,61)

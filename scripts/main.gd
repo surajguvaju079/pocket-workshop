@@ -1,5 +1,7 @@
 extends Control
 const Icons = preload("res://scripts/ui_icons.gd")
+const TileMarker = preload("res://scripts/tile_marker.gd")
+const CHECK_NUMBERS = ["1","2","3","4","5","6","7","8","9","10"]
 const RouteGrid = preload("res://scripts/route_grid.gd")
 const Puzzle = preload("res://scripts/puzzle.gd")
 const Repair = preload("res://scripts/repair.gd")
@@ -25,6 +27,7 @@ var level: Dictionary
 var board: Dictionary = {}
 var history: Array = []
 var cells: Dictionary = {}
+var checkpoint_tiles: Dictionary = {}
 var direction := 1
 var erase := false
 var daily := false
@@ -275,6 +278,12 @@ func milestones() -> void:
 func open_level(id: int, is_daily: bool=false) -> void:
  daily=is_daily; level=Progress.levels[id-1]
  board=Progress.data.boards.get(str(id),{}).duplicate()
+ # A rules update can add walls; preserve all other saved placements and rewards.
+ var stale=[]
+ for cell in board:
+  if level.fixed.has(cell): stale.append(cell)
+ for cell in stale: board.erase(cell)
+ if not stale.is_empty(): persist_board()
  history.clear(); direction=1; erase=false
  run_attempts=0; hints_taken=0; earned_stars=0
  Telemetry.event("level_start",{"level":id,"daily":daily})
@@ -288,10 +297,21 @@ func puzzle_page() -> void:
   for machine in delivery.recipe: steps.append({"cut":"Saw","polish":"Polish","paint":"Tint"}.get(machine,machine))
   steps.append("Bench %d"%(int(delivery.lane)+1)); recipes.append(" → ".join(steps))
  icon_label("\n".join(recipes),"route",null,14)
+ checkpoint_tiles.clear()
+ var rules: Array=[]
+ for delivery in level.deliveries:
+  var checks: Array=delivery.get("checkpoints",[])
+  var names: Array=[]
+  for i in range(checks.size()):
+   var marker=(str(int(delivery.lane)+1)+":" if level.deliveries.size()>1 else "")+CHECK_NUMBERS[i]
+   checkpoint_tiles[checks[i]]={"label":marker,"lane":int(delivery.lane),"index":i}
+   names.append(marker)
+  if not names.is_empty(): rules.append(" → ".join(names))
+ if not rules.is_empty(): icon_label("Checks: "+"  ·  ".join(rules),"check",null,14)
  if int(level.id)<=3:
   label(["Drag from material 1 to bench 1 to build a route. Tap a belt to turn it.", "Tap an existing conveyor to rotate it. Undo and Reset let you experiment freely.", "Match each numbered material to its bench. Run when your route is connected."][int(level.id)-1],15)
- if int(level.id) in [6,21,41,61,81]:
-  label({6:"The saw is fixed. Guide material in, then follow its exit arrow.",21:"Machine exits are fixed. Follow the recipe order.",41:"Two materials, two benches. Keep their routes separate.",61:"T adds a tint. Feed the tinting station, then follow its fixed exit.",81:"Both routes need tint. Check each material’s recipe."}[int(level.id)],14)
+ if int(level.id) in [4,6,21,26,41,61,81]:
+  label({4:"Place belts on the checks. Visit them in order before the bench.",26:"Blue edges are machine entrances. Arrows show exits.",6:"The saw is fixed. Guide material in, then follow its exit arrow.",21:"Machine exits are fixed. Follow the recipe order.",41:"1:1 means material 1, check 1. Keep the two routes separate.",61:"T adds a tint. Feed the tinting station, then follow its fixed exit.",81:"Both routes need tint. Check each material’s recipe."}[int(level.id)],14)
  var grid=RouteGrid.new(); grid.columns=6
  route_grid=grid
  grid.route_drawn.connect(draw_route)
@@ -314,6 +334,13 @@ func puzzle_page() -> void:
    b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
    b.add_theme_font_size_override("font_size",22)
    cells[key]=b
+   var tile: Dictionary=level.fixed.get(key,{})
+   if checkpoint_tiles.has(key) or tile.has("entry_dir"):
+    var marker=TileMarker.new(); marker.entry_dir=int(tile.get("entry_dir",-1))
+    if checkpoint_tiles.has(key):
+     marker.checkpoint=checkpoint_tiles[key].label; marker.lane=int(checkpoint_tiles[key].lane)
+     b.add_theme_constant_override("outline_size",0)
+    b.add_child(marker)
  inventory_label=label("",13)
  var tools=row()
  for i in range(4): tool_buttons.append(button(ARROWS[i],func(): direction=i; erase=false; update_tools(),tools))
@@ -353,9 +380,16 @@ func refresh_board() -> void:
   elif kind=="obstacle": text="▧"; color=Color("d3d2c6")
   elif board.has(key): text=ARROWS[int(board[key])]; color=Color("c9ded3")
   b.text=text
+  if checkpoint_tiles.has(key):
+   b.add_theme_font_size_override("font_size",20)
+   b.tooltip_text="Material %d · Checkpoint %d · Place a belt here"%[int(checkpoint_tiles[key].lane)+1,int(checkpoint_tiles[key].index)+1]
+   if not board.has(key): color=Color("dce9e4")
   if kind!="": b.tooltip_text={"source":"Material source", "bench":"Delivery bench", "cut":"Saw: fixed exit direction", "polish":"Polish: fixed exit direction", "obstacle":"Blocked tile", "paint":"Tint: fixed exit direction"}.get(kind,kind)
   elif board.has(key): b.tooltip_text="Conveyor: tap to rotate"
   var s=StyleBoxFlat.new(); s.bg_color=color; s.set_corner_radius_all(9)
+  if checkpoint_tiles.has(key):
+   s.content_margin_top=22; s.content_margin_bottom=0
+   s.content_margin_left=4; s.content_margin_right=4
   s.border_color=Color("284c42") if Progress.data.settings.contrast else color.darkened(0.1)
   s.set_border_width_all(2 if Progress.data.settings.contrast else 1)
   b.add_theme_stylebox_override("normal",s)
@@ -375,7 +409,7 @@ func refresh_board() -> void:
   if tile.kind=="cut" and not "S saw" in legend: legend+="  ·  S saw"
   if tile.kind=="polish" and not "P polish" in legend: legend+="  ·  P polish"
   if tile.kind=="paint" and not "T tint" in legend: legend+="  ·  T tint"
- inventory_label.text="BELTS  %d / %d"%[board.size(),int(level.inventory)]+legend
+ inventory_label.text=("USE ALL BELTS  %d / %d" if level.get("exact_inventory",false) else "BELTS  %d / %d")%[board.size(),int(level.inventory)]+legend
 func edit_cell(key: String) -> void:
  if running: return
  if level.fixed.has(key):
@@ -544,7 +578,7 @@ func settings() -> void:
  if Ads.privacy_required(): button("Advertising choices",func(): Ads.privacy(),privacy,"settings")
  button("How to play",how_to_play,privacy,"help")
  label("Rewarded ads are optional. Town banners and occasional ads between repairs support the workshop.",14,privacy)
- label("Pocket Workshop · 0.3.0",13)
+ label("Pocket Workshop · 0.4.0",13)
  if ProjectSettings.get_setting("gameplay/ads/test_tools",false):
   button("Ad diagnostics · Test build",ad_diagnostics,null,"settings")
 func _ad_changed() -> void:
@@ -598,7 +632,7 @@ func confirm_reset() -> void:
 
 func how_to_play() -> void:
  var dialog=AcceptDialog.new(); dialog.title="How to play"
- dialog.dialog_text="Drag across neighboring tiles to build a route in one move. One Undo removes the whole stroke.\n\nTap an empty tile to place your selected arrow. Tap a belt to rotate it. Erase removes belts.\n\nMatch numbered materials and benches. S = saw, P = polish, T = tint. Follow each recipe. Machine exits stay fixed. Tap a fixed tile for help.\n\nRun tests your route. Retries are free. Your first hint per stage is free. Mastery stars are optional."
+ dialog.dialog_text="Drag across neighboring tiles to build a route. Undo removes the whole stroke.\n\nTap to place or turn a belt. Erase removes it.\n\nMatch each material to its bench. Visit its numbered checks in order (material:check for paired routes). Use every belt, with no unused pieces.\n\nS = saw, P = polish, T = tint. Follow the recipe. Blue edge = entrance; arrow = exit.\n\nTap machines for help. Retries are free. Your first hint per stage is free. Stars are optional."
  dialog.get_label().autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  dialog.get_label().custom_minimum_size.x=260
  dialog.min_size=Vector2i(300,360)
@@ -639,7 +673,9 @@ func inspect_tile(key: String) -> void:
  if kind=="obstacle": status.text="Blocked tile · Build your route around it."
  elif kind=="bench": status.text="Bench %d · Deliver material %d here."%[int(tile.lane)+1,int(tile.lane)+1]
  elif kind=="source": status.text="Material %d · Fixed exit %s"%[int(tile.lane)+1,ARROWS[int(tile.dir)]]
- else: status.text="%s · Any entry, fixed exit %s"%[{"cut":"Saw","polish":"Polish","paint":"Tint"}.get(kind,kind),ARROWS[int(tile.dir)]]
+ else:
+  var machine: String={"cut":"Saw","polish":"Polish","paint":"Tint"}.get(kind,kind)
+  status.text="%s · Enter from %s (blue edge), exit %s"%[machine,["below","left","above","right"][int(tile.entry_dir)],ARROWS[int(tile.dir)]] if tile.has("entry_dir") else "%s · Any entry, fixed exit %s"%[machine,ARROWS[int(tile.dir)]]
  cells[key].modulate=Color("f3d49e")
 func draw_route(path: Array) -> void:
  if running or path.size()<2: return

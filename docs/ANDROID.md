@@ -1,4 +1,4 @@
-# Android integrations — 0.3.0 closed test
+# Android integrations — 0.4.0 closed test
 
 Follow [closed-test handoff](CLOSED-TEST.md) and [ShipThis build steps](BUILD.md).
 

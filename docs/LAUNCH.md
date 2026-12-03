@@ -12,6 +12,8 @@ A broken chair. A quiet workshop. A route only you can build.
 Draw conveyor routes, guide materials through saw, polish, and tinting stations, and give everyday objects a new life. Start with simple repairs, discover new workshop tools, and restore your neighborhood one thoughtful puzzle at a time.
 
 • 100 stages across five workshop districts
+• One solution per stage, with exact belt counts and ordered checkpoints
+• Marked machine entrances for advanced routing challenges
 • Drag-to-build routes and a tinting station
 • Restore a workshop object piece by piece across each district
 • Optional mastery stars and seven milestone rewards
