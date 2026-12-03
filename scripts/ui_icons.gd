@@ -1,6 +1,9 @@
 extends RefCounted
 # Small, code-native SVG icons keep navigation crisp at every screen density.
 const PATHS = {
+ "paint": '<path d="M4 3h13v7H4zM17 5h3v8h-8v4M10 17h4v5h-4z"/>',
+ "star": '<path d="m12 2 3 6 7 1-5 5 1 8-6-4-6 4 1-8-5-5 7-1Z"/>',
+ "hand": '<path d="M9 12V4a2 2 0 0 1 4 0v7-4a2 2 0 0 1 4 0v5-2a2 2 0 0 1 4 0v5c0 4-3 7-7 7h-2c-3 0-5-2-7-5l-3-5a2 2 0 0 1 3-2l4 4"/>',
  "coin": '<circle cx="12" cy="12" r="8"/><path d="M14.5 8.5h-4a2 2 0 0 0 0 4h3a2 2 0 0 1 0 4h-4M12 6v12"/>',
  "town": '<path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/>',
  "repairs": '<rect x="3" y="4" width="7" height="7" rx="2"/><rect x="14" y="4" width="7" height="7" rx="2"/><rect x="3" y="15" width="7" height="7" rx="2"/><path d="m15 18 2 2 4-5"/>',

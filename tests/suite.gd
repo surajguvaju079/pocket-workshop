@@ -12,6 +12,7 @@ class FakeInterstitial extends InterstitialAd:
  func destroy() -> void: pass
 var failures: Array=[]
 var checks := 0
+var save_snapshot: Dictionary = {}
 func check(value: bool, message: String) -> void:
  checks+=1
  if not value: failures.append(message); push_error(message)
@@ -20,6 +21,10 @@ func _initialize() -> void:
 func run() -> void:
  var progress=root.get_node("Progress")
  var original=progress.data.duplicate(true)
+ # Preserve the exact primary/backup bytes too, even when testing migration/recovery.
+ for suffix in ["",".bak"]:
+  var path=progress.PATH+suffix
+  save_snapshot[path]=FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else null
  for level in progress.levels:
   var result=Puzzle.simulate(level,level.solution)
   check(result.ok,"Reference solution failed: %d %s"%[int(level.id),result.message])
@@ -66,6 +71,38 @@ func run() -> void:
  check("0_0" in progress.visible_decorations(),"Owned decoration not restored")
  progress.toggle_decoration("unowned")
  check(not "unowned" in progress.data.hidden_decorations,"Unowned decoration toggled")
+ # Expansion mechanics, backward compatibility and optional progression.
+ check(progress.levels.size()==100 and progress.districts.size()==5,"Campaign expansion count incorrect")
+ var tint=progress.levels[60].duplicate(true)
+ tint.deliveries[0].recipe=[]
+ check(not Puzzle.simulate(tint,tint.solution).ok,"Tint processing was not required")
+ var mixed=progress.levels[99].duplicate(true)
+ mixed.deliveries[0].recipe=["paint","cut","polish"]
+ check(not Puzzle.simulate(mixed,mixed.solution).ok,"Mixed tint recipe order ignored")
+ var old=progress.fresh(); old.erase("records")
+ old.completed=range(1,61); old.coins=4321; old.hint_credits=4
+ progress.data=old; progress.save(); progress.load_save()
+ check(progress.unlocked()==61,"Existing 60-stage save did not unlock Color Studio")
+ check(progress.data.coins==4321 and progress.data.hint_credits==4 and progress.data.records.is_empty(),"Legacy migration lost balances or defaults")
+ progress.data=progress.fresh()
+ check(not progress.claim_milestone("first"),"Locked milestone paid coins")
+ check(not progress.complete(100,false),"Locked repair granted completion")
+ for id in range(1,101): check(progress.complete(id,false),"Expansion progression blocked at %d"%id)
+ check(progress.unlocked()==100 and progress.data.coins==10000,"Full campaign rewards or final unlock incorrect")
+ check(progress.record_clear(100,1,0)==3,"Smooth unaided repair did not earn 3 stars")
+ check(progress.record_clear(100,2,0)==2,"Unaided retry did not earn 2 stars")
+ check(progress.record_clear(100,1,1)==1,"Hint-assisted repair did not earn 1 star")
+ check(progress.data.records["100"].stars==3 and progress.star_count()==3,"Replay reduced personal best")
+ check(progress.claim_milestone("first"),"Eligible milestone could not be claimed")
+ check(not progress.claim_milestone("first"),"Milestone paid twice")
+ check(progress.data.coins==10050,"Milestone reward amount wrong")
+ progress.save(); progress.load_save()
+ check(progress.star_count()==3 and not progress.claim_milestone("first"),"Stars/claimed milestone did not persist")
+ var malformed=progress.data.duplicate(true); malformed.records["100"].stars=4
+ check(not progress.valid_save(malformed),"Invalid mastery record accepted")
+ malformed=progress.data.duplicate(true); malformed.completed[0]=2
+ check(not progress.valid_save(malformed),"Duplicate completed stages accepted")
+ progress.data=progress.fresh()
  # UI exercise: instantiate every screen, edits, undo, hints, solution completion.
  progress.data.boards.clear()
  progress.data.settings.sound=false
@@ -77,6 +114,11 @@ func run() -> void:
  check(help_dialog.size.x<=game.get_viewport_rect().size.x,"Help dialog exceeds phone width")
  help_dialog.queue_free()
  root.size=Vector2i(360,800); root.content_scale_size=Vector2i(360,800)
+ progress.data.completed=range(1,61); game.map_district=0; game.open_workshops()
+ check(game.map_district==3,"Repairs navigation did not open the newly unlocked district")
+ progress.data.completed=range(1,101); game.home()
+ check(game.content.get_children().any(func(child): return child is Button and child.text=="Revisit your workshops"),"Completed campaign still offers a nonexistent next repair")
+ progress.data=progress.fresh(); progress.data.settings.sound=false
  game.level_map(); game.shop()
  await process_frame
  await process_frame
@@ -95,6 +137,48 @@ func run() -> void:
  check(game.coin_label.size.y<48,"Coin badge wraps on phone")
  check(game.run_button.get_global_rect().end.y<=game.get_viewport_rect().size.y-20,"Run is below the phone viewport")
  check(game.run_button.get_global_rect().end.x<=game.get_viewport_rect().size.x-20,"Puzzle controls overflow horizontally")
+ # A mouse stroke uses the real input path, including tap suppression.
+ var trace=["0,1","2,1","4,1"]
+ var press=InputEventMouseButton.new(); press.button_index=MOUSE_BUTTON_LEFT; press.pressed=true
+ press.position=game.cells[trace[0]].get_global_rect().get_center()
+ Input.parse_input_event(press); await process_frame
+ for cell in trace.slice(1):
+  var motion=InputEventMouseMotion.new(); motion.position=game.cells[cell].get_global_rect().get_center(); motion.button_mask=MOUSE_BUTTON_MASK_LEFT
+  Input.parse_input_event(motion); await process_frame
+ var release=InputEventMouseButton.new(); release.button_index=MOUSE_BUTTON_LEFT; release.pressed=false; release.position=game.cells[trace.back()].get_global_rect().get_center()
+ Input.parse_input_event(release); await process_frame
+ check(Puzzle.simulate(game.level,game.board).ok,"Drag-to-connect did not create the intended route")
+ check(game.history.size()==1,"A drag did not form one Undo transaction")
+ game.undo(); check(game.board.is_empty(),"Undo did not remove a complete stroke")
+ var touch=InputEventScreenTouch.new(); touch.index=0; touch.pressed=true; touch.position=game.cells["1,1"].get_global_rect().get_center()
+ Input.parse_input_event(touch); await process_frame
+ var drag=InputEventScreenDrag.new(); drag.index=0; drag.position=game.cells["2,1"].get_global_rect().get_center()
+ Input.parse_input_event(drag); await process_frame
+ var cancel=InputEventScreenTouch.new(); cancel.index=0; cancel.position=drag.position; cancel.canceled=true
+ Input.parse_input_event(cancel); await process_frame
+ check(game.board.is_empty() and game.scroll.scroll_deadzone==8,"Cancelled touch gesture changed the route or locked scrolling")
+ touch=InputEventScreenTouch.new(); touch.index=0; touch.pressed=true; touch.position=game.cells["0,1"].get_global_rect().get_center()
+ Input.parse_input_event(touch); await process_frame
+ for cell in ["2,1","4,1"]:
+  drag=InputEventScreenDrag.new(); drag.index=0; drag.position=game.cells[cell].get_global_rect().get_center()
+  Input.parse_input_event(drag); await process_frame
+ var lift=InputEventScreenTouch.new(); lift.index=0; lift.position=drag.position
+ Input.parse_input_event(lift); await process_frame
+ check(Puzzle.simulate(game.level,game.board).ok and game.history.size()==1,"Touch stroke failed or also rotated a belt")
+ game.undo()
+ game.draw_route(["1,1","2,1","3,1","3,2","4,2"])
+ check(game.board.is_empty() and game.history.is_empty(),"Over-budget drag partially edited the board")
+ game.draw_route(["1,2","2,2","3,2"])
+ check(game.board.is_empty() and game.status.text.contains("blocked"),"Blocked stroke was not rejected with an explanation")
+ game.draw_route(["0,1","2,1","3,1"])
+ check(game.board.is_empty(),"Non-adjacent drag path accepted")
+ game.board={"2,1":2}
+ game.draw_route(["1,1","2,1"])
+ check(int(game.board["2,1"])==2,"Joining an existing belt overwrote its exit")
+ game.board.clear(); game.history.clear(); game.persist_board(); game.refresh_board()
+ game.edit_cell("0,1")
+ check(game.status.text.contains("Fixed exit"),"Fixed source did not explain its exit")
+ game.open_level(1)
  check(game.undo_button.disabled,"Undo initially enabled")
  game.tool_buttons[2].pressed.emit()
  check(game.direction==2 and not game.erase,"Direction tool selection failed")
@@ -111,6 +195,9 @@ func run() -> void:
  game.board=level.solution.duplicate()
  await game.run_puzzle()
  check(game.screen=="completion","Completion screen not reached")
+ await process_frame
+ await process_frame
+ check(game.content.get_combined_minimum_size().y<=game.scroll.size.y,"Mastery reward pushed completion actions below the phone viewport")
  game.home()
  game.queue_free(); await process_frame
  var ads=root.get_node("Ads")
@@ -167,7 +254,12 @@ func run() -> void:
  fake.listener=null
  fake.full_screen_content_callback=null
  fake=null
- progress.data=original; progress.save()
+ progress.data=original
+ for path in save_snapshot:
+  if save_snapshot[path]==null:
+   if FileAccess.file_exists(path): DirAccess.remove_absolute(path)
+  else:
+   var restore=FileAccess.open(path,FileAccess.WRITE); restore.store_buffer(save_snapshot[path]); restore.close()
  # Desktop addon mocks are static Nodes; release them explicitly in this test harness.
  if OS.get_name()!="Android":
   var factory=load("res://addons/admob/internal/mock/mock_admob_factory.gd")

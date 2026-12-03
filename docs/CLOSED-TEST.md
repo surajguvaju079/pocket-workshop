@@ -1,11 +1,11 @@
-# Pocket Workshop 0.2.0 — closed-test handoff
+# Pocket Workshop 0.3.0 — closed-test handoff
 
 Status: source and store artwork prepared; signed Android bundle and native device validation pending. Do not describe this checkout as upload-ready until the gates below pass.
 
 ## Build configuration
 
 - Package: `com.pocketworkshop.game` — owner must confirm ownership before first upload.
-- Version: `0.2.0`, version code `2`. Increase the code if Play already has code 2 or greater.
+- Version: `0.3.0`, version code `3`. Increase the code if Play already has code 3 or greater.
 - Godot 4.5, Android API 36, arm64, signed AAB export.
 - Google demo app/unit IDs for rewarded, adaptive banner and interstitial formats; diagnostics enabled for this test only.
 - Firebase editor/export plugin disabled; bridge source retained but excluded from export.
@@ -31,6 +31,7 @@ Record device, Android version, build, result, and evidence for each:
 - Rewarded double coins, hint credit, preview and diagnostic placement. Earned pays once; cancel/failure/background/stale callback pays nothing; diagnostics never pays.
 - Adaptive banner after five completed repairs: town/shop only, no overlap with gestures or controls; correct space after navigation/resize and full-screen dismissal.
 - Interstitial: only Next after a new repair beyond level five, three eligible completions, three-minute cooldown, maximum three per session. Suppress after rewarded on that completion; unavailable or failed ads continue immediately; duplicate callbacks never navigate twice.
+- Validate mouse/touch drawing, fast straight strokes, cancellation, fixed-tile inspection, one-step Undo and over-budget rejection. Confirm mastery personal bests, optional milestone claims, and migration from a 60-stage save.
 - Suspend/resume/kill during play and ads. Validate boards, balances, purchases, hidden decorations, Undo/Reset and all reference routes. Test sound/haptics off, reduced motion and contrast.
 - Small/tall/notched phones and larger system font settings. Screen captures cover two logical sizes but cannot prove native text/inset behavior.
 - Verify Test Ad labels on all formats. Desktop fakes do not validate Google callbacks or rendering.
@@ -42,7 +43,7 @@ Record device, Android version, build, result, and evidence for each:
 - `build/*-432x900.png` and `build/*-360x800.png`: actual screen captures; choose gameplay/town/completion for the listing after review.
 - Store text and recruitment draft: LAUNCH.md. Published privacy-policy details: PRIVACY-DRAFT.md.
 
-Release notes: Refreshed cozy visuals, clearer puzzle controls and help, reduced motion and contrast options, decoration previews and visibility controls, and test rewarded/banner/interstitial ads.
+Release notes: 100 stages across five districts, new tinting and mixed-recipe challenges, drag-to-build controls, optional mastery stars, seven coin milestones, and a compact district picker.
 
 ## Current blockers
 

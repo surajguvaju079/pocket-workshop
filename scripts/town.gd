@@ -16,20 +16,22 @@ func _draw() -> void:
   draw_circle(cloud,12,Color("faf6e7")); draw_circle(cloud+Vector2(15,-4),16,Color("faf6e7")); draw_circle(cloud+Vector2(30,0),11,Color("faf6e7"))
  draw_rect(Rect2(0,172,w,68),Color("b8ceba"))
  draw_line(Vector2(0,213),Vector2(w,213),Color("eee4ce"),25)
- for i in range(3):
-  var x = 18+i*(w-30)/3
-  var y = 104-i%2*17
-  var repaired = restored>i*20
-  var color = Color("edb98d") if repaired else Color("a6b5aa")
-  draw_rect(Rect2(x+4,y+5,94,88),Color("426653",0.12))
-  draw_rect(Rect2(x,y,94,88),color)
-  draw_colored_polygon(PackedVector2Array([Vector2(x-7,y),Vector2(x+47,y-39),Vector2(x+101,y)]),Color("ce795c") if repaired else Color("879b91"))
-  draw_rect(Rect2(x+36,y+43,23,45),Color("28554d"))
-  for offset in [12,65]:
-   draw_rect(Rect2(x+offset,y+18,17,23),Color("fff0c7") if repaired else Color("c7d1c6"))
-  if repaired:
-   for b in range(mini(5,maxi(0,restored-i*20)/4)):
-    draw_circle(Vector2(x+9+b*18,y+87),4,Color("faf1d9"))
+ var count=Progress.districts.size()
+ var slot=(w-24)/count
+ var building_width=slot-8
+ for i in range(count):
+  var x=12+i*slot
+  var y=108-i%2*15
+  var repaired=restored>i*20
+  var colors=["edb98d","b3c9b1","dbc894","d9abc1","a8c9be"]
+  var color=Color(colors[i%colors.size()]) if repaired else Color("a6b5aa")
+  draw_rect(Rect2(x+3,y+4,building_width,84),Color("426653",0.12))
+  draw_rect(Rect2(x,y,building_width,84),color)
+  draw_colored_polygon(PackedVector2Array([Vector2(x-3,y),Vector2(x+building_width/2,y-26),Vector2(x+building_width+3,y)]),Color("ce795c") if repaired else Color("879b91"))
+  draw_rect(Rect2(x+building_width*.4,y+43,building_width*.25,41),Color("28554d"))
+  for offset in [.15,.65]: draw_rect(Rect2(x+building_width*offset,y+17,building_width*.19,18),Color("fff0c7") if repaired else Color("c7d1c6"))
+  for star in range(mini(5,maxi(0,restored-i*20)/4)):
+   draw_circle(Vector2(x+5+star*(building_width-10)/5,y+80),2,Color("faf1d9"))
  for index in range(9):
   var id="%d_%d"%[index/3,index%3]
   if not id in decorations and not (preview and index==2): continue

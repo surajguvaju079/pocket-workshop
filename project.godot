@@ -15,7 +15,7 @@ general/ios/enabled=false
 [application]
 
 config/name="Pocket Workshop"
-config/version="0.2.0"
+config/version="0.3.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.5")
 config/icon="res://assets/icon.svg"
@@ -41,7 +41,6 @@ enabled=PackedStringArray("res://addons/admob/plugin.cfg")
 [gameplay]
 
 privacy_policy_url="https://surajguvaju.com.np/pocket-workshop/privacy-policy"
-
 ads/rewarded_android_unit_id="ca-app-pub-3940256099942544/5224354917"
 ads/banner_android_unit_id="ca-app-pub-3940256099942544/9214589741"
 ads/interstitial_android_unit_id="ca-app-pub-3940256099942544/1033173712"

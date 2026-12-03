@@ -12,7 +12,11 @@ godot4 --path /home/suraj/projects/games/pocket-workshop
 
 Choose an arrow and tap empty cells to place conveyors. Tap an existing conveyor to rotate it. Erase, Undo, Reset, and retries are free. Source arrows and machine arrows are fixed. S = saw, P = polish. Follow the recipe at the top and deliver to the matching numbered bench. Press Run to animate the route.
 
-60 authored layouts use 20 base route designs, mirrored processing challenges in district two, and paired deliveries in district three. There are three workshop themes, nine decorations, a daily replay after unlocking level 10, first-completion coins, and optional rewarded ads after the first five levels, light town/shop banners, and capped between-repair interstitials. All reference solutions are validated; alternate valid routes are accepted. The content still needs human difficulty testing.
+100 stages span five workshop districts. The original 60 layouts remain intact; Color Studio and Rooftop Gardens add 40 reproducible layouts with a tinting machine and mixed-recipe deliveries. Nine decorations, daily replays after unlocking level 10, first-completion coins, optional mastery stars and seven claimable milestones extend progression. Rewarded ads remain optional after the first five levels, alongside light town/shop banners and capped between-repair interstitials. All reference solutions are validated; alternate valid routes are accepted. New content still needs human difficulty testing.
+
+Drag across neighboring cells to build a route with automatic turns. One Undo removes the entire stroke. Tap to place/rotate individual belts; tap fixed tiles to inspect them. T = tint, S = saw, P = polish. Recipes and exit arrows stay visible. The district picker keeps the stage map compact.
+
+Mastery is optional: one star for a clear, two without hints, three on the first Run without hints in the current visit. Replays keep the highest personal best and never repeat the base completion reward. Milestones pay once when explicitly claimed. Existing saves keep their completed levels and balances; a 60-stage completion unlocks stage 61.
 
 The interface uses consistent vector icons, grouped cards and compact puzzle controls. Scrollbar tracks are hidden; longer screens still support vertical touch scrolling. Shop purchases and visibility changes keep your position in the collection.
 

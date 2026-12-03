@@ -2,12 +2,23 @@ extends Node
 const PATH = "user://workshop.json"
 var data: Dictionary = {}
 var levels: Array = []
+var districts: Array = []
+const MILESTONES = [
+ {"id":"first","name":"A fresh start","metric":"repairs","target":1,"coins":50},
+ {"id":"ten","name":"Finding your flow","metric":"repairs","target":10,"coins":150},
+ {"id":"thirty","name":"Neighborhood helper","metric":"repairs","target":30,"coins":200},
+ {"id":"sixty","name":"Town craftsperson","metric":"repairs","target":60,"coins":300},
+ {"id":"hundred","name":"A town transformed","metric":"repairs","target":100,"coins":500},
+ {"id":"stars30","name":"Thoughtful routes","metric":"stars","target":30,"coins":100},
+ {"id":"stars150","name":"Master of the workshop","metric":"stars","target":150,"coins":300}
+]
 var recovered := false
 func _ready() -> void:
  levels = JSON.parse_string(FileAccess.get_file_as_string("res://data/levels.json"))
+ districts = JSON.parse_string(FileAccess.get_file_as_string("res://data/districts.json"))
  load_save()
 func fresh() -> Dictionary:
- return {"version":1,"coins":0,"completed":[],"owned":["0_0"],"boards":{},"hints":{},"hint_credits":0,"transactions":[],"hidden_decorations":[],"daily":"","settings":{"sound":true,"haptics":true,"analytics":false,"reduced_motion":false,"contrast":false}}
+ return {"records":{},"version":1,"coins":0,"completed":[],"owned":["0_0"],"boards":{},"hints":{},"hint_credits":0,"transactions":[],"hidden_decorations":[],"daily":"","settings":{"sound":true,"haptics":true,"analytics":false,"reduced_motion":false,"contrast":false}}
 func load_save() -> void:
  data = fresh()
  for path in [PATH,PATH+".bak"]:
@@ -26,7 +37,7 @@ func valid_save(value: Variant) -> bool:
  var defaults=fresh()
  for field in defaults:
   if not value.has(field):
-   if field in ["hint_credits","hidden_decorations"]: continue
+   if field in ["hint_credits","hidden_decorations","records"]: continue
    return false
   if typeof(value[field])!=typeof(defaults[field]):
    if not (defaults[field] is int and (value[field] is float or value[field] is int)): return false
@@ -35,8 +46,19 @@ func valid_save(value: Variant) -> bool:
   if option in ["reduced_motion","contrast"] and not value.settings.has(option): continue
   if not value.settings.get(option) is bool: return false
  for id in value.completed:
-  if not (id is float or id is int) or id<1 or id>60: return false
+  if not (id is float or id is int) or id<1 or id>levels.size(): return false
+ var unique: Dictionary={}
+ for id in value.completed: unique[int(id)]=true
+ if unique.size()!=value.completed.size(): return false
  if not value.completed.is_empty() and value.completed.size()!=int(value.completed.max()): return false
+ for id in value.get("records",{}):
+  if not str(id).is_valid_int() or int(id)<1 or int(id)>levels.size(): return false
+  var record=value.records[id]
+  if not record is Dictionary: return false
+  for field in ["stars","clears"]:
+   if not record.get(field) is float and not record.get(field) is int: return false
+   if record[field]<0 or record[field]!=int(record[field]): return false
+  if record.stars>3: return false
  for id in value.boards:
   if not value.boards[id] is Dictionary: return false
   for cell in value.boards[id]:
@@ -56,7 +78,7 @@ func save() -> void:
  recovered=false
  DirAccess.rename_absolute(PATH+".tmp",PATH)
 func unlocked() -> int:
- return mini(60,data.completed.size()+1)
+ return mini(levels.size(),data.completed.size()+1)
 func date() -> String:
  return Time.get_date_string_from_system(true)
 func daily_id() -> int:
@@ -68,6 +90,7 @@ func grant(transaction: String, amount: int) -> bool:
  save()
  return true
 func complete(id: int, daily: bool) -> bool:
+ if id<1 or id>levels.size() or id>unlocked(): return false
  if daily:
   if data.daily==date(): return false
   data.daily=date()
@@ -89,3 +112,28 @@ func toggle_decoration(id: String) -> void:
  if id in data.hidden_decorations: data.hidden_decorations.erase(id)
  else: data.hidden_decorations.append(id)
  save()
+
+func star_count() -> int:
+ var total=0
+ for record in data.records.values(): total+=int(record.stars)
+ return total
+func record_clear(id: int, attempts: int, hints_taken: int) -> int:
+ if not id in data.completed or attempts<1 or hints_taken<0: return 0
+ var stars=1+(1 if hints_taken==0 else 0)+(1 if hints_taken==0 and attempts==1 else 0)
+ var record: Dictionary=data.records.get(str(id),{"stars":0,"clears":0})
+ record.stars=maxi(int(record.stars),stars); record.clears+=1
+ data.records[str(id)]=record
+ save()
+ return stars
+func milestone_value(goal: Dictionary) -> int:
+ return star_count() if goal.metric=="stars" else data.completed.size()
+func claim_milestone(id: String) -> bool:
+ for goal in MILESTONES:
+  if goal.id==id and milestone_value(goal)>=int(goal.target):
+   return grant("milestone:"+id,int(goal.coins))
+ return false
+func ready_milestones() -> int:
+ var count=0
+ for goal in MILESTONES:
+  if milestone_value(goal)>=int(goal.target) and not "milestone:"+str(goal.id) in data.transactions: count+=1
+ return count

@@ -2,11 +2,15 @@
 
 First invite 10–15 adult casual puzzle players to try levels 1–12. Observe without coaching after the tutorial. Record whether they can explain source → conveyor → bench, understand fixed arrows, place/rotate/remove pieces, and use Undo. Record difficulty, boredom, accidental taps, and whether they voluntarily start another level. Do not describe cognitive benefits as proven.
 
-The full content is implemented so progression can be tested, but revise later levels based on this first observation round before launch. District two adds machine order; district three introduces separate deliveries. Highlight that a route can enter a machine from any adjacent cell and leaves along its fixed arrow.
+The full content is implemented so progression can be tested, but revise later levels based on this first observation round before launch. District two adds machine order; district three introduces separate deliveries; district four introduces tint; district five combines different recipes across two routes. Test stages 61–65, 71–75, 81–85 and 96–100 with players who know the original mechanics. Highlight that a route can enter a machine from any adjacent cell and leaves along its fixed arrow.
+
+The 40 new layouts are generated deterministically by `tools/expand_campaign.py`; the original 60 are preserved. Reference validity is not a measurement of perceived difficulty. Confirm that later routes feel tricky without relying on unclear controls. Allow alternate solutions.
 
 Device acceptance:
 - Complete every reference solution; also try alternate routes, loops, missing pieces, wrong benches, reversed machine order, and insufficient inventory.
-- Verify each first completion pays 100 once, replay pays zero, daily pays once per UTC date, and the next level unlocks.
+- Verify each first completion pays 100 once, replay pays zero, daily pays once per UTC date, and the next level unlocks through stage 100.
+- Test drag drawing with slow and fast swipes, reversing direction, releasing outside the board, cancellation, and tapping fixed tiles. A whole stroke must Undo at once. Over-budget strokes must leave the board unchanged.
+- Check optional mastery: one star for a clear, two without hints, three for a first-Run unaided clear in a visit. Replay cannot lower the best; milestones can be claimed only once.
 - Complete a rewarded video: the level total becomes 200 once; hint placement receives one credit; cosmetic preview lasts until app restart. Cancel, fail, repeat callbacks, or interrupt the app and confirm no duplicate reward.
 - Buy each decoration and confirm its visible change and persistence. Retry with insufficient coins.
 - Suspend or kill the app on the puzzle screen, relaunch, and inspect board and balance. A malformed primary save should fall back to the backup.

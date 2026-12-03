@@ -1,4 +1,20 @@
-# Validation record — 0.2.0
+# Validation record — 0.3.0
+
+Validated on 2026-12-03 with Godot 4.5 stable:
+
+- `tests/suite.gd`: **583 checks, zero failures**, clean shutdown. All 100 reference solutions and conveyor inventories pass. Empty boards, missing belts and incorrect tint recipe order fail.
+- New input coverage exercises actual mouse and simulated screen-touch events: long straight strokes interpolate skipped cells; drags form one Undo step; cancellation restores page scrolling; joining a belt preserves its exit; blocked, non-adjacent and over-budget strokes leave the board unchanged.
+- Save coverage includes migration from 60 completed repairs to stage 61 without losing coins/credits, progression through stage 100, newly unlocked district navigation, completed-campaign replay, persisted personal-best mastery, one-time milestone claims and invalid/duplicate progress rejection. The suite restores the exact original primary and backup save bytes.
+- Editor import succeeds. Graphical capture succeeds at 360×800 and 432×900 for original screens, Color Studio, stage 100 mixed recipes, mastery rewards, milestones and the district picker. Narrow-screen badge wrapping and advanced recipe wrapping were corrected during visual review. Hidden-scrollbar and small-phone controls checks remain in the suite.
+- The 40-stage generation is seeded and reproducible; original 60 layouts are preserved. Unique fixed layouts are checked by the generator. Reference validity and shortest-route spot checks do not establish perceived difficulty.
+- Store artwork regenerated from current gameplay captures. Export version is 0.3.0/code 3; select a higher code if already used in Play.
+
+Still pending: physical Android drag feel and gesture cancellation, native ads/consent rendering, signed AAB export/inspection and human difficulty testing of the expansion. Existing platform warnings about unavailable local Android tools, optional iOS addon downloads and desktop XKB/VSync are unchanged. No Play upload was performed.
+
+---
+
+## Previous 0.2.0 validation
+
 
 Validated on 2026-12-03 with Godot 4.5 stable:
 

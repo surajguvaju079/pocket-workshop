@@ -28,6 +28,22 @@ func _draw() -> void:
   draw_line(center+Vector2(-36,-33),center+Vector2(-16,-33),c,6)
   draw_line(center+Vector2(35,-27),center+Vector2(31,-46),c,5)
   draw_line(center+Vector2(31,-46),center+Vector2(49,-46),c,5)
+ elif district==3:
+  var body=StyleBoxFlat.new(); body.bg_color=Color("bf8767"); body.set_corner_radius_all(12)
+  draw_style_box(body,Rect2(center+Vector2(-68,-40),Vector2(136,92)))
+  draw_circle(center+Vector2(-26,7),26,Color("31594e"))
+  for i in range(5): draw_line(center+Vector2(-43,i*8-9),center+Vector2(-9,i*8-9),Color("8da58a"),2)
+  draw_rect(Rect2(center+Vector2(14,-25),Vector2(39,20)),Color("f5d58c"))
+  draw_circle(center+Vector2(25,20),9,Color("f5d58c")); draw_circle(center+Vector2(49,20),6,Color("e2b1c5"))
+  draw_line(center+Vector2(42,-40),center+Vector2(65,-65),Color("31594e"),3)
+ elif district==4:
+  draw_ellipse_shadow(center+Vector2(0,32))
+  draw_rect(Rect2(center+Vector2(-58,22),Vector2(116,16)),Color("a8c9be"))
+  draw_line(center+Vector2(0,22),center+Vector2(0,-38),Color("648d81"),12)
+  draw_arc(center+Vector2(0,-30),34,0,PI,24,Color("a8c9be"),8,true)
+  for offset in [-25,25]:
+   draw_line(center+Vector2(offset,-30),center+Vector2(offset,18),Color("8cbcc2"),3)
+  draw_circle(center+Vector2(0,-45),9,Color("e2b1c5"))
  else:
   draw_line(center+Vector2(0,55),center+Vector2(0,-48),Color("31594e"),9)
   draw_line(center+Vector2(0,-48),center+Vector2(30,-48),Color("31594e"),7)

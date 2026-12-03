@@ -28,6 +28,12 @@ func setup() -> void:
   progress.data.settings.contrast=true; progress.data.settings.reduced_motion=true
   game.open_level(21); await shot("accessible-puzzle"+suffix)
   game.open_level(41); await shot("paired-puzzle"+suffix)
+  progress.data.completed=range(1,61)
+  game.open_level(61); await shot("tint-puzzle"+suffix)
+  game.board=game.level.solution.duplicate(); await game.run_puzzle(); await shot("tint-repair"+suffix)
+  game.open_level(100); await shot("master-puzzle"+suffix)
+  game.milestones(); await shot("milestones"+suffix)
+  game.map_district=3; game.level_map(); await shot("studio-map"+suffix)
   game.home(); game._banner_height(60); await shot("banner-space"+suffix)
   progress.data.settings.contrast=false; progress.data.settings.reduced_motion=false
  progress.data=backup; progress.save()

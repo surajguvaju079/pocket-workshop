@@ -1,0 +1,7 @@
+[
+  {"name":"The Woodshop","icon":"saw","description":"Learn to route, turn, and saw."},
+  {"name":"Bicycle Lane","icon":"bike","description":"Process materials in the right order."},
+  {"name":"Neighborhood Yard","icon":"town","description":"Keep two deliveries on track."},
+  {"name":"Color Studio","icon":"paint","description":"Add color with the tinting station."},
+  {"name":"Rooftop Gardens","icon":"flower","description":"Two routes. Different recipes. A fresh challenge."}
+]

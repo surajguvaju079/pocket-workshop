@@ -32,7 +32,7 @@ static func simulate(level: Dictionary, board: Dictionary) -> Dictionary:
     break
    if kind == "obstacle" or (kind == "source" and cell != delivery.start):
     return {"ok":false,"cell":cell,"message":"The material is blocked here.","trails":trails+[trail]}
-   if kind in ["cut","polish"]: recipe.append(kind)
+   if kind in ["cut","polish","paint"]: recipe.append(kind)
    var direction: int = int(tile.get("dir",board.get(cell,-1)))
    if direction < 0 or direction > 3:
     return {"ok":false,"cell":cell,"message":"Add a conveyor here to continue.","trails":trails+[trail]}

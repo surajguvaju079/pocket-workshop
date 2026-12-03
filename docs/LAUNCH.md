@@ -9,9 +9,11 @@ Short description: Route, repair, relax. Solve cozy puzzles and bring a little t
 Full description:
 A broken chair. A quiet workshop. A route only you can build.
 
-Arrange conveyors, guide materials through machines, and give everyday objects a new life. Start with simple repairs, discover new workshop tools, and restore your neighborhood one thoughtful puzzle at a time.
+Draw conveyor routes, guide materials through saw, polish, and tinting stations, and give everyday objects a new life. Start with simple repairs, discover new workshop tools, and restore your neighborhood one thoughtful puzzle at a time.
 
-• 60 levels across three workshop districts
+• 100 stages across five workshop districts
+• Drag-to-build routes and a tinting station
+• Optional mastery stars and seven milestone rewards
 • Untimed play with free retries, Undo, and Reset
 • Coins to decorate your neighborhood
 • A daily replay challenge after level 10

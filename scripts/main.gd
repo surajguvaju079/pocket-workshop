@@ -1,5 +1,6 @@
 extends Control
 const Icons = preload("res://scripts/ui_icons.gd")
+const RouteGrid = preload("res://scripts/route_grid.gd")
 const Puzzle = preload("res://scripts/puzzle.gd")
 const Repair = preload("res://scripts/repair.gd")
 const Town = preload("res://scripts/town.gd")
@@ -12,7 +13,11 @@ var undo_button: Button
 var reset_button: Button
 var run_button: Button
 var hint_button: Button
-var map_scroll := 0
+var map_district := -1
+var route_grid: GridContainer
+var run_attempts := 0
+var hints_taken := 0
+var earned_stars := 0
 var page_tween: Tween
 var preview_item := ""
 var content: VBoxContainer
@@ -48,6 +53,8 @@ func _ready() -> void:
   s.content_margin_top=12; s.content_margin_bottom=12
   s.content_margin_left=8; s.content_margin_right=8
   theme.set_stylebox(state,"Button",s)
+  var option_style=s.duplicate(); option_style.content_margin_right=32
+  theme.set_stylebox(state,"OptionButton",option_style)
  theme.set_color("font_color","Button",INK)
  theme.set_color("font_hover_color","Button",INK)
  theme.set_color("font_pressed_color","Button",INK)
@@ -62,6 +69,10 @@ func _ready() -> void:
  theme.set_stylebox("panel","AcceptDialog",dialog_panel)
  theme.set_stylebox("panel","ConfirmationDialog",dialog_panel)
  theme.set_color("title_color","Window",INK)
+ for color_name in ["font_color","font_hover_color","font_pressed_color"]: theme.set_color(color_name,"OptionButton",INK)
+ var menu=StyleBoxFlat.new(); menu.bg_color=Color("fffcf4"); menu.set_corner_radius_all(12); menu.set_content_margin_all(12)
+ theme.set_stylebox("panel","PopupMenu",menu)
+ theme.set_color("font_color","PopupMenu",INK); theme.set_color("font_hover_color","PopupMenu",INK)
  self.theme=theme
  margin=MarginContainer.new()
  margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -95,10 +106,10 @@ func _ready() -> void:
 func clear_page(name: String) -> void:
  run_id+=1
  running=false
- if screen=="map": map_scroll=scroll.scroll_vertical
  screen=name
  content.add_theme_constant_override("separation",6 if name=="puzzle" else 12)
  Ads.set_context(name)
+ scroll.scroll_deadzone=8
  scroll.scroll_vertical=0
  tool_buttons.clear()
  content.modulate.a=1
@@ -179,7 +190,7 @@ func header(kicker: String, title: String) -> void:
  else:
   var title_row=row()
   label(title,23,title_row).size_flags_horizontal=Control.SIZE_EXPAND_FILL
-  var badge=label("DAILY" if daily else "%02d / 60"%int(level.id),13,title_row)
+  var badge=label("DAILY" if daily else "%02d / %d"%[int(level.id),Progress.levels.size()],13,title_row)
   badge.autowrap_mode=TextServer.AUTOWRAP_OFF
   badge.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
 func home() -> void:
@@ -187,15 +198,18 @@ func home() -> void:
  var town=Town.new(); town.restored=Progress.data.completed.size(); town.decorations=Progress.visible_decorations(); town.owned=Progress.data.owned.size(); town.preview=preview; content.add_child(town)
  var progress_card=card()
  icon_label("Your neighborhood","town",progress_card,18)
- label("%d of 60 repairs restored"%Progress.data.completed.size(),14,progress_card)
- var bar=ProgressBar.new(); bar.max_value=60; bar.value=Progress.data.completed.size(); bar.show_percentage=false; bar.custom_minimum_size.y=6
+ label("%d / %d repairs · %d mastery stars"%[Progress.data.completed.size(),Progress.levels.size(),Progress.star_count()],14,progress_card)
+ var bar=ProgressBar.new(); bar.max_value=Progress.levels.size(); bar.value=Progress.data.completed.size(); bar.show_percentage=false; bar.custom_minimum_size.y=6
  var track=StyleBoxFlat.new(); track.bg_color=Color("e4e8dc"); track.set_corner_radius_all(3)
  var fill=track.duplicate(); fill.bg_color=Color("789d7c")
  bar.add_theme_stylebox_override("background",track); bar.add_theme_stylebox_override("fill",fill); progress_card.add_child(bar)
  var next=Progress.unlocked()
- primary(button("Start repairing" if Progress.data.completed.is_empty() else "Continue repair %02d"%next,func(): open_level(next),null,"play"))
+ if Progress.data.completed.size()==Progress.levels.size():
+  primary(button("Revisit your workshops",open_workshops,null,"repairs"))
+ else:
+  primary(button("Start repairing" if Progress.data.completed.is_empty() else "Continue repair %02d"%next,func(): open_level(next),null,"play"))
  var explore=row()
- button("Repairs",level_map,explore,"repairs")
+ button("Repairs",open_workshops,explore,"repairs")
  button("Decorate",shop,explore,"flower")
  if Progress.unlocked()>=10:
   var b=button("Daily replay · +100 coins",func(): open_level(Progress.daily_id(),true),null,"calendar")
@@ -203,57 +217,99 @@ func home() -> void:
   if b.disabled: b.text="Daily complete · back tomorrow"; b.icon=Icons.get_icon("check")
  else:
   icon_label("Daily replay unlocks at repair 10","lock",null,13)
- button("How to play",how_to_play,null,"help")
+ var extras=row()
+ var ready=Progress.ready_milestones()
+ button("Milestones"+(" (%d)"%ready if ready>0 else ""),milestones,extras,"star").add_theme_font_size_override("font_size",15)
+ button("Help",how_to_play,extras,"help")
  icon_label("No timers. Unlimited retries.","shield",null,13)
+func open_workshops() -> void:
+ map_district=-1
+ level_map()
 func level_map() -> void:
  clear_page("map"); header("Find your next little project","The workshops")
- for district in range(3):
+ if map_district<0: map_district=mini(Progress.districts.size()-1,int((Progress.unlocked()-1)/20))
+ var picker=OptionButton.new(); picker.custom_minimum_size.y=48; picker.size_flags_horizontal=Control.SIZE_EXPAND_FILL
+ for i in range(Progress.districts.size()): picker.add_item("%02d · %s"%[i+1,Progress.districts[i].name])
+ picker.add_theme_constant_override("modulate_arrow",1)
+ picker.select(map_district)
+ picker.item_selected.connect(func(index): map_district=index; level_map())
+ content.add_child(picker)
+ var district=map_district
+ var info=Progress.districts[district]
+ var section=card()
+ icon_label(info.name,info.icon,section,21)
+ label(info.description,14,section)
+ var completed=0
+ for id in Progress.data.completed:
+  if int(id)>district*20 and int(id)<=(district+1)*20: completed+=1
+ label("%d / 20 restored · %d stages in all"%[completed,Progress.levels.size()],14,section)
+ var grid=GridContainer.new(); grid.columns=5; grid.add_theme_constant_override("h_separation",6); grid.add_theme_constant_override("v_separation",6); section.add_child(grid)
+ for j in range(20):
+  var id=district*20+j+1
+  var b=button(str(id),func(): open_level(id),grid)
+  b.add_theme_font_size_override("font_size",15)
+  if id in Progress.data.completed:
+   var stars=int(Progress.data.records.get(str(id),{}).get("stars",0))
+   b.icon=Icons.get_icon("star" if stars>=2 else "check"); b.expand_icon=true; b.add_theme_constant_override("icon_max_width",12)
+   var done=StyleBoxFlat.new(); done.bg_color=Color("f1e3bb") if stars==3 else Color("dce9d9"); done.set_corner_radius_all(12); done.set_content_margin_all(4)
+   b.add_theme_stylebox_override("normal",done)
+  elif id==Progress.unlocked(): primary(b)
+  b.disabled=id>Progress.unlocked()
+  b.tooltip_text="Repair %d · %s"%[id,Progress.levels[id-1].name]
+ icon_label("Gold tiles mark your best 3-star repairs.","star",null,14)
+ label("Mastery is optional: restore, try without hints, then aim for a smooth first run.",14)
+func milestones() -> void:
+ clear_page("milestones"); header("Little wins, lasting progress","Your milestones")
+ icon_label("%d mastery stars collected"%Progress.star_count(),"star",null,18)
+ label("Mastery: 1 star for a repair, 2 without hints, 3 on your first Run without hints in a visit. Replay any restored stage to improve.",15)
+ for goal in Progress.MILESTONES:
   var section=card()
-  icon_label(["The Woodshop","Bicycle Lane","Neighborhood Yard"][district],["saw","bike","flower"][district],section,21)
-  var completed=0
-  for id in Progress.data.completed:
-   if int(id)>district*20 and int(id)<=(district+1)*20: completed+=1
-  label("District %d · %d of 20 restored"%[district+1,completed],14,section)
-  var grid=GridContainer.new(); grid.columns=5; grid.add_theme_constant_override("h_separation",6); grid.add_theme_constant_override("v_separation",6); section.add_child(grid)
-  for j in range(20):
-   var id=district*20+j+1
-   var b=button(str(id),func(): open_level(id),grid)
-   b.add_theme_font_size_override("font_size",15)
-   if id in Progress.data.completed:
-    b.icon=Icons.get_icon("check"); b.expand_icon=true; b.add_theme_constant_override("icon_max_width",12)
-    var done=StyleBoxFlat.new(); done.bg_color=Color("dce9d9"); done.set_corner_radius_all(12); done.set_content_margin_all(4)
-    b.add_theme_stylebox_override("normal",done)
-   elif id==Progress.unlocked(): primary(b)
-   b.disabled=id>Progress.unlocked()
-   b.tooltip_text="Repair %d · %s"%[id,Progress.levels[id-1].name]
- scroll.set_deferred("scroll_vertical",map_scroll)
+  icon_label(goal.name,"star" if goal.metric=="stars" else "repairs",section,19)
+  var value=Progress.milestone_value(goal)
+  var claimed="milestone:"+str(goal.id) in Progress.data.transactions
+  label("%d / %d %s · %d coins"%[mini(value,int(goal.target)),int(goal.target),"stars" if goal.metric=="stars" else "repairs",int(goal.coins)],14,section)
+  var claim=button("Collected" if claimed else "Collect reward" if value>=int(goal.target) else "Keep repairing",func():
+   if Progress.claim_milestone(goal.id): refresh_milestones()
+  ,section,"check" if claimed else "coin")
+  claim.disabled=claimed or value<int(goal.target)
 func open_level(id: int, is_daily: bool=false) -> void:
  daily=is_daily; level=Progress.levels[id-1]
  board=Progress.data.boards.get(str(id),{}).duplicate()
  history.clear(); direction=1; erase=false
+ run_attempts=0; hints_taken=0; earned_stars=0
  Telemetry.event("level_start",{"level":id,"daily":daily})
  puzzle_page()
 func puzzle_page() -> void:
  clear_page("puzzle")
- header("Daily replay" if daily else "Repair %02d / 60"%int(level.id),level.name)
+ header("Daily replay" if daily else "Repair %02d / %d"%[int(level.id),Progress.levels.size()],level.name)
  var recipes: Array=[]
  for delivery in level.deliveries:
-  var steps: Array=["Material %d"%(int(delivery.lane)+1)]
-  for machine in delivery.recipe: steps.append("Saw" if machine=="cut" else "Polish")
+  var steps: Array=[("Material %d" if int(level.id)<=5 else "%d")%(int(delivery.lane)+1)]
+  for machine in delivery.recipe: steps.append({"cut":"Saw","polish":"Polish","paint":"Tint"}.get(machine,machine))
   steps.append("Bench %d"%(int(delivery.lane)+1)); recipes.append(" → ".join(steps))
  icon_label("\n".join(recipes),"route",null,14)
  if int(level.id)<=3:
-  label(["Choose → and tap empty tiles to connect source 1 to bench 1. Then press Run!", "Tap an existing conveyor to rotate it. Undo and Reset let you experiment freely.", "Match each numbered material to its bench. Run when your route is connected."][int(level.id)-1],15)
- if int(level.id) in [21,41]:
-  label("Machine exits are fixed. Follow the recipe order." if int(level.id)==21 else "Two materials, two benches. Keep their routes separate.",14)
- var grid=GridContainer.new(); grid.columns=6
+  label(["Drag from material 1 to bench 1 to build a route. Tap a belt to turn it.", "Tap an existing conveyor to rotate it. Undo and Reset let you experiment freely.", "Match each numbered material to its bench. Run when your route is connected."][int(level.id)-1],15)
+ if int(level.id) in [6,21,41,61,81]:
+  label({6:"The saw is fixed. Guide material in, then follow its exit arrow.",21:"Machine exits are fixed. Follow the recipe order.",41:"Two materials, two benches. Keep their routes separate.",61:"T adds a tint. Feed the tinting station, then follow its fixed exit.",81:"Both routes need tint. Check each material’s recipe."}[int(level.id)],14)
+ var grid=RouteGrid.new(); grid.columns=6
+ route_grid=grid
+ grid.route_drawn.connect(draw_route)
+ grid.path_changed.connect(preview_route)
+ grid.gesture_started.connect(func(): scroll.scroll_deadzone=100000)
+ grid.gesture_finished.connect(func():
+  scroll.scroll_deadzone=8
+  if screen=="puzzle": refresh_board())
  grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  grid.add_theme_constant_override("h_separation",4); grid.add_theme_constant_override("v_separation",4)
  content.add_child(grid)
  for y in range(6):
   for x in range(6):
    var key="%d,%d"%[x,y]
-   var b=button("",func(): edit_cell(key),grid)
+   var b=button("",func():
+    if not grid.suppress_tap: edit_cell(key)
+   ,grid)
+   b.set_meta("cell",key)
    b.custom_minimum_size=Vector2(48,48)
    b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
    b.add_theme_font_size_override("font_size",22)
@@ -293,10 +349,11 @@ func refresh_board() -> void:
   elif kind=="bench": text="⌂%d"%(int(tile.lane)+1); color=Color("b4d6c0")
   elif kind=="cut": text="S"+ARROWS[int(tile.dir)]; color=Color("e8ba99")
   elif kind=="polish": text="P"+ARROWS[int(tile.dir)]; color=Color("c5bfd9")
+  elif kind=="paint": text="T"+ARROWS[int(tile.dir)]; color=Color("e4b6c7")
   elif kind=="obstacle": text="▧"; color=Color("d3d2c6")
   elif board.has(key): text=ARROWS[int(board[key])]; color=Color("c9ded3")
   b.text=text
-  if kind!="": b.tooltip_text={"source":"Material source", "bench":"Delivery bench", "cut":"Saw: fixed exit direction", "polish":"Polish: fixed exit direction", "obstacle":"Blocked tile"}.get(kind,kind)
+  if kind!="": b.tooltip_text={"source":"Material source", "bench":"Delivery bench", "cut":"Saw: fixed exit direction", "polish":"Polish: fixed exit direction", "obstacle":"Blocked tile", "paint":"Tint: fixed exit direction"}.get(kind,kind)
   elif board.has(key): b.tooltip_text="Conveyor: tap to rotate"
   var s=StyleBoxFlat.new(); s.bg_color=color; s.set_corner_radius_all(9)
   s.border_color=Color("284c42") if Progress.data.settings.contrast else color.darkened(0.1)
@@ -317,9 +374,12 @@ func refresh_board() -> void:
  for tile in level.fixed.values():
   if tile.kind=="cut" and not "S saw" in legend: legend+="  ·  S saw"
   if tile.kind=="polish" and not "P polish" in legend: legend+="  ·  P polish"
- inventory_label.text="CONVEYORS  %d / %d"%[board.size(),int(level.inventory)]+legend
+  if tile.kind=="paint" and not "T tint" in legend: legend+="  ·  T tint"
+ inventory_label.text="BELTS  %d / %d"%[board.size(),int(level.inventory)]+legend
 func edit_cell(key: String) -> void:
- if running or level.fixed.has(key): return
+ if running: return
+ if level.fixed.has(key):
+  inspect_tile(key); return
  if erase and not board.has(key): return
  if not board.has(key) and not erase and board.size()>=int(level.inventory):
   status.text="All conveyors are in use. Erase one or try Undo."; return
@@ -343,6 +403,7 @@ func hint() -> void:
   if int(board.get(key,-1))!=int(level.solution[key]): target=key; break
  if target.is_empty(): status.text="Your route is ready. Press Run!"; return
  history.append(board.duplicate())
+ hints_taken+=1
  if used>0:
   if Progress.data.hint_credits>0: Progress.data.hint_credits-=1
   else: Progress.data.coins-=50
@@ -359,6 +420,7 @@ func hint() -> void:
 func run_puzzle() -> void:
  if running: return
  running=true
+ run_attempts+=1
  refresh_board()
  var token=run_id
  var result=Puzzle.simulate(level,board)
@@ -376,6 +438,7 @@ func run_puzzle() -> void:
   Telemetry.event("level_retry",{"level":int(level.id)})
   return
  completed_first=Progress.complete(int(level.id),daily)
+ earned_stars=0 if daily else Progress.record_clear(int(level.id),run_attempts,hints_taken)
  Telemetry.event("level_complete",{"level":int(level.id),"daily":daily})
  if int(level.id)==3: Telemetry.event("tutorial_complete")
  chime()
@@ -392,10 +455,17 @@ func completion() -> void:
  clear_page("completion"); header("Restored with care",level.name+" restored")
  var celebration=card()
  var repair=Repair.new(); repair.district=int(level.district); repair.fixed_object=true; celebration.add_child(repair)
+ if not daily:
+  var stars_row=row(celebration)
+  for i in range(3):
+   var star=TextureRect.new(); star.texture=Icons.get_icon("star",Color("b78c33") if i<earned_stars else Color("b5beb1"))
+   star.custom_minimum_size=Vector2(26,26); star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; star.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; stars_row.add_child(star)
+  label("%d / 3 mastery"%earned_stars,15,stars_row).autowrap_mode=TextServer.AUTOWRAP_OFF
+  label("Replay to try for a smooth, hint-free run." if earned_stars<3 else "A smooth, hint-free repair. Lovely work!",14,celebration)
  icon_label("A little care goes a long way.","spark",celebration,18)
  icon_label("100 coins added to your workshop" if completed_first else "Already restored · beautifully done","coin" if completed_first else "check",celebration,15)
- if daily or int(level.id)==60:
-  if int(level.id)==60 and not daily: label("All 60 repairs complete. Enjoy your town!",21)
+ if daily or int(level.id)==Progress.levels.size():
+  if int(level.id)==Progress.levels.size() and not daily: label("All %d repairs complete. Enjoy your town!"%Progress.levels.size(),21)
   primary(button("Return to town",home,null,"town"))
  else:
   primary(button("Next repair",func(): Ads.next_repair(completed_first,int(level.id),func(): open_level(int(level.id)+1)),null,"play"))
@@ -462,7 +532,7 @@ func settings() -> void:
  if Ads.privacy_required(): button("Advertising choices",func(): Ads.privacy(),privacy,"settings")
  button("How to play",how_to_play,privacy,"help")
  label("Rewarded ads are optional. Town banners and occasional ads between repairs support the workshop.",14,privacy)
- label("Pocket Workshop · 0.2.0",13)
+ label("Pocket Workshop · 0.3.0",13)
  if ProjectSettings.get_setting("gameplay/ads/test_tools",false):
   button("Ad diagnostics · Test build",ad_diagnostics,null,"settings")
 func _ad_changed() -> void:
@@ -502,7 +572,7 @@ func update_tools() -> void:
   var style=StyleBoxFlat.new(); style.bg_color=Color("f1d59c"); style.border_color=Color("b48b42"); style.set_border_width_all(2); style.set_corner_radius_all(14); style.set_content_margin_all(8)
   tool_buttons[i].add_theme_stylebox_override("pressed",style)
  if running: return
- if is_instance_valid(status): status.text="Erase selected · Tap a belt to remove it." if erase else "Tap to place "+ARROWS[direction]+" · Tap a belt to turn it."
+ if is_instance_valid(status): status.text="Erase selected · Tap a belt to remove it." if erase else "Drag to connect · Tap a belt to turn it."
 
 func confirm_reset() -> void:
  if running or board.is_empty(): return
@@ -516,7 +586,7 @@ func confirm_reset() -> void:
 
 func how_to_play() -> void:
  var dialog=AcceptDialog.new(); dialog.title="How to play"
- dialog.dialog_text="1. Choose an arrow, then tap an empty tile.\n2. Tap a conveyor to rotate it. Erase removes it.\n3. Connect each numbered source to its matching bench.\n4. S = saw; P = polish. Follow the recipe order.\nMachines accept any entry; their exit arrows are fixed.\n5. Press Run. Undo, Reset, and retries are free.\n\nHints: first per repair is free, then a credit or 50 coins."
+ dialog.dialog_text="Drag across neighboring tiles to build a route in one move. One Undo removes the whole stroke.\n\nTap an empty tile to place your selected arrow. Tap a belt to rotate it. Erase removes belts.\n\nMatch numbered materials and benches. S = saw, P = polish, T = tint. Follow each recipe. Machine exits stay fixed. Tap a fixed tile for help.\n\nRun tests your route. Retries are free. Your first hint per stage is free. Mastery stars are optional."
  dialog.get_label().autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  dialog.get_label().custom_minimum_size.x=260
  dialog.min_size=Vector2i(300,360)
@@ -550,3 +620,52 @@ func _notification(what: int) -> void:
 func _exit_tree() -> void:
  if is_instance_valid(tone):
   tone.stop(); tone.stream=null
+
+func inspect_tile(key: String) -> void:
+ var tile: Dictionary=level.fixed[key]
+ var kind: String=tile.kind
+ if kind=="obstacle": status.text="Blocked tile · Build your route around it."
+ elif kind=="bench": status.text="Bench %d · Deliver material %d here."%[int(tile.lane)+1,int(tile.lane)+1]
+ elif kind=="source": status.text="Material %d · Fixed exit %s"%[int(tile.lane)+1,ARROWS[int(tile.dir)]]
+ else: status.text="%s · Any entry, fixed exit %s"%[{"cut":"Saw","polish":"Polish","paint":"Tint"}.get(kind,kind),ARROWS[int(tile.dir)]]
+ cells[key].modulate=Color("f3d49e")
+func draw_route(path: Array) -> void:
+ if running or path.size()<2: return
+ for i in range(path.size()):
+  if not cells.has(path[i]): return
+  if level.fixed.get(path[i],{}).get("kind","")=="obstacle":
+   status.text="That tile is blocked. Draw around it."; return
+  if i>0:
+   var delta=Puzzle.pos(path[i])-Puzzle.pos(path[i-1])
+   if absi(delta.x)+absi(delta.y)!=1: return
+ var proposed=board.duplicate()
+ for i in range(path.size()):
+  var cell: String=path[i]
+  if not cells.has(cell): return
+  if level.fixed.has(cell): continue
+  if erase:
+   proposed.erase(cell); continue
+  if i==path.size()-1 and board.has(cell): continue
+  var from=Puzzle.pos(path[i if i<path.size()-1 else i-1])
+  var to=Puzzle.pos(path[i+1 if i<path.size()-1 else i])
+  if abs(from.x-to.x)+abs(from.y-to.y)!=1: return
+  proposed[cell]=Puzzle.STEPS.find(to-from)
+ if proposed==board: return
+ if proposed.size()>int(level.inventory):
+  status.text="Not enough belts for that stroke. Shorten it or erase a few."; return
+ history.append(board.duplicate()); board=proposed
+ persist_board(); refresh_board()
+ status.text="Route placed · Undo removes the whole stroke."
+ if Progress.data.settings.haptics and OS.get_name()=="Android": Input.vibrate_handheld(12)
+
+func preview_route(path: Array) -> void:
+ if running: return
+ for cell in cells: cells[cell].modulate=Color("f3d49e") if cell in path else Color.WHITE
+ status.text="Release to build · Undo removes the whole stroke."
+
+func refresh_milestones() -> void:
+ var position=scroll.scroll_vertical
+ milestones()
+ if page_tween!=null: page_tween.kill()
+ content.modulate.a=1
+ scroll.set_deferred("scroll_vertical",position)
