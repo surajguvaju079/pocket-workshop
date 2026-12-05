@@ -1,13 +1,13 @@
 # Pocket Workshop 0.4.0 — closed-test handoff
 
-Status: source and store artwork prepared; signed Android bundle and native device validation pending. Do not describe this checkout as upload-ready until the gates below pass.
+Status: this is the device acceptance checklist. The current owner-requested release build uses live ad IDs and real ShipThis signing, with automatic publication disabled. Device validation remains pending.
 
 ## Build configuration
 
 - Package: `com.pocketworkshop.game` — owner must confirm ownership before first upload.
 - Version: `0.4.0`, version code `4`. Increase the code if Play already has code 4 or greater.
 - Godot 4.5, Android API 36, arm64, signed AAB export.
-- Google demo app/unit IDs for rewarded, adaptive banner and interstitial formats; diagnostics enabled for this test only.
+- Owner-supplied live app/unit IDs for rewarded, adaptive banner and interstitial formats; diagnostics disabled.
 - Firebase editor/export plugin disabled; bridge source retained but excluded from export.
 - Developer documents, test scripts, build captures and tooling excluded from exported game resources.
 
@@ -15,8 +15,8 @@ Status: source and store artwork prepared; signed Android bundle and native devi
 
 1. Run the independent unique-route validator, Python solver tests, Godot import and suite commands in README. Render `tests/capture.gd`; inspect both 432×900 and 360×800 captures. Generate artwork with `python tools/store_assets.py` (requires Pillow).
 2. Configure the owner ShipThis game via `shipthis game wizard android`, including upload signing. Keep credentials outside this repository. Review `shipthis game ship --platform android --dryRun` before uploading files: Godot export exclusions do not control ShipThis's source upload list.
-3. Build without publishing: `shipthis game ship --platform android --follow --skipPublish --download build/pocket-workshop.aab`. Never use demo signing for Play uploads.
-4. Inspect signed bundle/package/version/permissions and SDK dependencies. Confirm Firebase absent and all three ad formats use demo units. Verify native libraries and generated APKs support 16 KB pages, including runtime testing on a 16 KB device/emulator. Confirm current Play API requirements before upload.
+3. Build without publishing: `shipthis game ship --platform android --follow --skipPublish`. Never use demo signing for Play uploads.
+4. Inspect signed bundle/package/version/permissions and SDK dependencies. Confirm Firebase absent and all three ad formats use the supplied production units. Verify native libraries and generated APKs support 16 KB pages, including runtime testing on a 16 KB device/emulator. Confirm current Play API requirements before upload.
 5. Privacy policy is published at https://surajguvaju.com.np/pocket-workshop/privacy-policy and configured in `gameplay/privacy_policy_url`. Developer contact and effective date are included. Owner confirms the policy matches the submitted build and declared target audience; do not mark it child-directed without reviewing SDK/consent configuration.
 6. Complete Play app access (no login), ads declaration (yes), content rating, target audience and Data safety. Include actual AdMob/UMP collection/sharing, not merely local game saves; Firebase is absent. Review packaged SDK behavior before answering forms.
 7. Upload to closed testing, enroll testers, install through Play, run the device matrix below, inspect the pre-launch report, and record build fingerprint/version and results. Do not publish production from this workflow.
@@ -34,7 +34,7 @@ Record device, Android version, build, result, and evidence for each:
 - Validate mouse/touch drawing, fast straight strokes, cancellation, fixed-tile inspection, one-step Undo and over-budget rejection. Confirm mastery personal bests, optional milestone claims, and migration from a 60-stage save.
 - Suspend/resume/kill during play and ads. Validate boards, balances, purchases, hidden decorations, Undo/Reset and all reference routes. Test sound/haptics off, reduced motion and contrast.
 - Small/tall/notched phones and larger system font settings. Screen captures cover two logical sizes but cannot prove native text/inset behavior.
-- Verify Test Ad labels on all formats. Desktop fakes do not validate Google callbacks or rendering.
+- Use test-device configuration for manual SDK checks. Desktop fakes do not validate Google callbacks or rendering.
 
 ## Store materials
 
@@ -47,4 +47,4 @@ Release notes: 100 unique-solution stages with ordered checkpoints, exact belt c
 
 ## Current blockers
 
-The ShipThis dry run on 2026-12-03 reports no game configured for this directory. The connected account lists only the separate Tiny Factory game, which was left untouched. The local Godot import reports unavailable Android build tools, and no local export templates were found in the checked standard locations. No signed AAB was generated. Owner signing/account setup, Play forms and Android test devices remain required. Privacy policy hosting/contact information is complete. No upload, publishing or tester outreach was performed.
+ShipThis signing, API credentials and the Pocket Workshop package are configured and verified. The owner requested a signed release build with live ads, retained in ShipThis without download or publication. Local Android tooling is not used for that cloud build. Device validation, bundle inspection and Play Console forms remain separate release gates.

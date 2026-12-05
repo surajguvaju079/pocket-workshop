@@ -44,7 +44,26 @@
         "*.swp",
         "*.swo",
         "*~",
-        ".env"
+        ".env",
+        ".git/**",
+        ".agents/**",
+        ".codex/**",
+        ".aws/**",
+        ".github/**",
+        "build/**",
+        "docs/**",
+        "tests/**",
+        "tools/**",
+        "android-analytics/**",
+        "addons/workshop_analytics/**",
+        "**/__pycache__/**",
+        "**/*.pyc",
+        ".env*",
+        "**/.env*",
+        "release-config.json",
+        "**/*.pem",
+        "**/*.key",
+        "**/*.p12"
       ],
       "include": [
         "**/*"

@@ -2,7 +2,6 @@ extends Node
 signal banner_height_changed(pixels: int)
 signal changed
 signal result(placement: String, earned: bool)
-const TEST_REWARDED_AD_UNIT_ID := "ca-app-pub-3940256099942544/5224354917"
 var interstitial: InterstitialAd
 var banner: AdView
 var context := ""
@@ -71,7 +70,9 @@ func _load() -> void:
   loading=false
   changed.emit()
   get_tree().create_timer(45).timeout.connect(_load)
- var ad_unit_id: String = ProjectSettings.get_setting("gameplay/ads/rewarded_android_unit_id",TEST_REWARDED_AD_UNIT_ID)
+ var ad_unit_id: String = ProjectSettings.get_setting("gameplay/ads/rewarded_android_unit_id","")
+ if ad_unit_id.is_empty():
+  loading=false; log_status("Rewarded unit is not configured"); return
  RewardedAdLoader.new().load(ad_unit_id,AdRequest.new(),callback)
 func available() -> bool:
  return ad!=null and pending.is_empty() and not full_screen

@@ -1,41 +1,21 @@
-# Android AAB build with ShipThis
+# Android release AAB build with ShipThis
 
-ShipThis can build this Godot 4.5 project in the cloud. The app package is `com.pocketworkshop.game`; the Godot export preset targets AAB, arm64-v8a, and Android API 36. No local Android SDK is needed for ShipThis builds.
+Pocket Workshop is connected to ShipThis project `18a6f97e-59cf-47a3-af49-6955a538e088`, package `com.pocketworkshop.game`. The Android export targets AAB, arm64-v8a and API 36. Real upload-signing credentials are configured in ShipThis; demo signing is disabled.
 
-Google test AdMob IDs are intentional for development and closed testing. Keep them until closed testing passes; configure production AdMob IDs only before the later production release.
+The current source uses the owner's live AdMob app ID and rewarded, banner and interstitial units. Test diagnostics are disabled. Firebase remains excluded. The public privacy-policy URL is configured in Settings.
 
-1. Authenticate with ShipThis and run its Android setup wizard from the project directory:
+Run the release checks from README, review the ShipThis source selection with `shipthis game ship --platform android --dryRun`, and confirm the release version/build counter in `shipthis game details` before creating a job. Signing credentials stay in ShipThis. Source upload exclusions omit local credentials, caches, developer documents, tests, tooling and captures.
 
-   ```sh
-   cd /home/suraj/projects/games/pocket-workshop
-   shipthis login
-   shipthis game wizard android
-   ```
+## Build in the cloud without downloading or publishing
 
-   The wizard sets up the Android upload keystore and Google Play connection. Use your own Play Console account when prompted. Keep test ads configured and do not use demo signing credentials for an AAB intended for Google Play.
-2. Before uploading project files, inspect the ShipThis file selection. The project currently has no `shipthis.json`; use the CLI dry run after the wizard and review its file list:
+```sh
+shipthis game ship --platform android --follow --skipPublish
+```
 
-   ```sh
-   shipthis game ship --platform android --dryRun
-   ```
+The artifact stays in ShipThis. This is the owner's requested workflow; omit all download flags. `--skipPublish` prevents automatic Play publication. The cloud build is a signed release export, independent of which Play track the owner later chooses.
 
-   Do not include private keys, passwords, or other credentials in the project. The Firebase config in this checkout is currently unconfigured.
-3. Build and download the AAB without publishing it:
+Use `shipthis game job list` or `shipthis game job status JOB_ID` to inspect results. The current run's local log is `build/shipthis-release.log`, which is excluded from uploads. Version and live-ad setup are recorded in the release handoff after the job completes.
 
-   ```sh
-   shipthis game ship --platform android --follow --skipPublish --download build/pocket-workshop.aab
-   ```
+The source preflight validates all 100 unique stage solutions, 9 Python solver tests and 621 Godot checks. Desktop fakes do not establish native Android ad delivery or consent behavior. Signed-bundle binary inspection and physical-device validation must be recorded separately; this workflow does not download the AAB.
 
-   `--skipPublish` prevents an automatic Play upload. Verify the result:
-
-   ```sh
-   ls -lh build/pocket-workshop.aab
-   file build/pocket-workshop.aab
-   ```
-
-4. Create the app in Play Console with package `com.pocketworkshop.game` if it does not exist, then upload the AAB to the intended closed-testing track. Complete the required Play Console setup and tester enrollment there. Keep the current Google test app ID and all ad units during closed testing.
-5. After closed testing passes, configure the production AdMob app ID and all ad units. For future ShipThis runs, verify the destination track and publish settings before omitting `--skipPublish`.
-
-The ShipThis CLI, account authentication, Android wizard, and Google Play access are required. See the [ShipThis Android setup](https://shipth.is/docs/android/) and [`game ship` command reference](https://shipth.is/docs/reference/game/ship/).
-
-For the current build status, version, artwork, disclosure checklist and device gates, use [CLOSED-TEST.md](CLOSED-TEST.md).
+See [ShipThis Android setup](https://shipth.is/docs/android) and the [closed-test/device checklist](CLOSED-TEST.md).

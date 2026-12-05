@@ -39,6 +39,6 @@ Run these commands from this directory. The suite restores existing local save d
 
 ## Android status
 
-ShipThis is the cloud build path for the Android AAB; the Godot Android export preset is also configured for AAB. Google test ad IDs are intentional for development and closed testing. See [ShipThis AAB setup](docs/BUILD.md) and [Android integrations](docs/ANDROID.md). Production AdMob IDs will be configured after closed testing passes. The Firebase bridge source is provided but its AAR requires the owner's Firebase values. No signed AAB or device validation has been produced in this environment.
+ShipThis is configured for signed Android AAB builds. The current release source uses the owner's live AdMob app/unit IDs and hides test diagnostics; Firebase remains excluded. Build with `shipthis game ship --platform android --follow --skipPublish` to retain the AAB in ShipThis without downloading or publishing it. See [build setup](docs/BUILD.md) and [Android integrations](docs/ANDROID.md). Native ad/consent behavior and physical-device validation remain separate checks.
 
 See [closed-test readiness](docs/CLOSED-TEST.md), [playtesting](docs/PLAYTEST.md) and [launch materials](docs/LAUNCH.md). Publishing and recruitment have not been performed.
