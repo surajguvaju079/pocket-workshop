@@ -26,7 +26,7 @@ Draw conveyor routes, guide materials through saw, polish, and tinting stations,
 • Offline puzzles with local progress saving
 • Hints for 50 game coins or a completed rewarded ad
 • Optional rewarded ads for extra coins and a session decoration preview
-• Banners during play and across the journey, plus occasional ads between repairs
+• Menu and journey-map banners, plus occasional ads between repairs
 • Reduced motion, stronger tile contrast, and decoration visibility controls
 
 No lives to wait for and no account to create. Advertising rewards require an internet connection and availability. Coins are only usable inside the game.

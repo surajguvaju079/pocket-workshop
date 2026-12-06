@@ -1,3 +1,16 @@
+# Star persistence and banner placement — 0.7.0 source
+
+Validated on 2026-12-06 with Godot 4.5 stable:
+
+- Reproduced the star-display bug: Godot JSON decoding returns completed IDs as floats, and `Array.has()` does not match an integer ID against a float. Records remained saved, but completed map nodes hid their stars; replay checks could also miss existing completions.
+- Save loading now restores integer completed/area IDs after validation. Fractional completed IDs are rejected. Existing saved star ratings, coins and project progress are retained without changing the save schema.
+- **10,153 Godot checks passed**, zero failures and clean shutdown. A fresh Progress object loads a real on-disk save containing 1-, 2- and 3-star clears; a new journey UI must show the correct filled stars and next-level access. Replays cannot duplicate completion rewards or lower the saved best, and improved stars survive another reload. Existing legacy migration/backup, 300-level progression, hints, gestures and ads checks still pass.
+- Gameplay and repair completion (the Continue journey screen) hide the banner and reserve no banner space. Late inset/load callbacks cannot restore banner space there. Bottom banners remain enabled on town, road map, area gates, Decorate, Projects, milestones and settings, with fullscreen hiding and no-fill collapse retained.
+- Phone captures at 360×800 and 432×900 use `godot4 --path . --script res://tests/capture.gd --audio-driver Dummy -- --restart` to review restored stars, gameplay and Continue journey completion without banner space. Native Android ad hide/show still needs device validation.
+- No new AAB build, download or Play publication was performed. Source remains 0.7.0 / code 7.
+
+---
+
 # Larger-grid expansion — 0.7.0 source
 
 Validated on 2026-12-06 with Godot 4.5 stable and Python 3:

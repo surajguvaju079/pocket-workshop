@@ -225,6 +225,35 @@ func run() -> void:
  check(not progress.valid_save(malformed),"Invalid mastery record accepted")
  malformed=progress.data.duplicate(true); malformed.completed[0]=2
  check(not progress.valid_save(malformed),"Duplicate completed stages accepted")
+ # Reopening creates fresh progress/UI objects, using JSON-decoded IDs from disk.
+ progress.data=fixture(progress)
+ for id in range(1,4):
+  progress.complete(id,false); progress.record_clear(id,1 if id==3 else 2,1 if id==1 else 0)
+ progress.save()
+ var restarted=load("res://scripts/progress.gd").new()
+ restarted.levels=progress.levels; restarted.districts=progress.districts; restarted.load_save()
+ check(1 in restarted.data.completed and 3 in restarted.data.completed,"Reloaded level IDs no longer match completed levels")
+ check(restarted.star_count()==6 and restarted.area_stars(0)==6,"Restart lost saved mastery totals")
+ progress.data=restarted.data
+ var reopened_game=load("res://scenes/main.tscn").instantiate(); root.add_child(reopened_game)
+ reopened_game.map_district=0; reopened_game.level_map(); await process_frame
+ for id in range(1,4):
+  var strip=reopened_game.journey_canvas.star_strips[id-1]
+  check(strip.visible,"Restart hid stars for completed level %d"%id)
+  for i in range(3):
+   var expected=Icons.get_icon("star_filled" if i<id else "star",Icons.GOLD if i<id else Color("8da18e"))
+   check(strip.get_child(i).texture==expected,"Restart drew the wrong stars for level %d"%id)
+ check(reopened_game.journey_canvas.stage_nodes[4].disabled==false and reopened_game.journey_canvas.stage_nodes[5].disabled,"Restart changed next-level access")
+ reopened_game.queue_free(); await process_frame
+ var restart_coins=restarted.data.coins
+ check(not restarted.complete(3,false) and restarted.data.coins==restart_coins,"Replay after restart duplicated completion or coins")
+ check(restarted.record_clear(3,2,1)==1 and restarted.data.records["3"].stars==3,"Replay after restart lost the saved best stars")
+ check(restarted.record_clear(1,1,0)==3 and restarted.star_count()==8,"Replay after restart could not improve mastery")
+ restarted.save(); restarted.load_save()
+ check(restarted.star_count()==8 and 1 in restarted.data.completed and restarted.data.completed.size()==3,"Second restart lost improved stars or duplicated completion")
+ var fractional=restarted.data.duplicate(true); fractional.completed=[1.5,2,3]
+ check(not restarted.valid_save(fractional),"Fractional completed-level IDs were accepted")
+ restarted.free()
  # Gates are permanent, sequential, and payable with coins or earned mastery.
  progress.data=progress.fresh()
  check(progress.area_open(0) and not progress.area_open(1),"Fresh player has incorrect open areas")
@@ -482,12 +511,12 @@ func run() -> void:
  await process_frame
  await process_frame
  check(game.run_button.get_global_rect().end.y<=game.get_viewport_rect().size.y-20,"Advanced rules hid Run below the phone")
- # Top banner space and fixed controls on small phones, including three routes.
+ # Stale banner events cannot reserve space on the banner-free gameplay screen.
  for stage_id in [1,26,100,161,200,201,240,241,300]:
   game.open_level(stage_id); game._banner_height(60)
   await process_frame; await process_frame
-  check(game.run_button.get_global_rect().end.y<=780,"Top banner pushed Run off screen at %d"%stage_id)
-  check(game.route_grid.get_global_rect().position.y>=80,"Board overlaps top banner")
+  check(game.run_button.get_global_rect().end.y<=780,"Banner-free gameplay hid Run at %d"%stage_id)
+  check(game.margin.get_theme_constant("margin_top")==20 and game.margin.get_theme_constant("margin_bottom")==20,"Gameplay kept stale banner space")
  # Fit 6/7/8-wide grids, hidden scroll tracks and pinned controls at phone sizes.
  for dimensions in [Vector2i(320,740),Vector2i(360,800),Vector2i(432,900)]:
   root.size=dimensions; root.content_scale_size=dimensions
@@ -558,6 +587,8 @@ func run() -> void:
  progress.data.completed=range(1,301); game.completed_first=true; game.earned_stars=3
  game.completion(); await process_frame
  check(game.screen=="completion" and progress.project_parts(14)==20,"Final new project completion failed")
+ game._banner_insets(60,60); await process_frame
+ check(game.margin.get_theme_constant("margin_top")==20 and game.margin.get_theme_constant("margin_bottom")==20,"Completion kept stale banner space")
  progress.data=fixture(progress); progress.data.completed=range(1,300); progress.data.settings.reduced_motion=true; progress.data.settings.sound=false
  game.open_level(300); game.board=game.level.solution.duplicate(); game.refresh_board()
  await game.run_puzzle()
@@ -722,17 +753,23 @@ func run() -> void:
  var insets=[0,0]
  ads.banner_insets_changed.connect(func(top,bottom): insets[0]=top; insets[1]=bottom)
  progress.data.completed=[]; ads.set_context("puzzle")
- check(banner.shown and banner.edge==AdPosition.TOP.value and insets==[60,0],"Puzzle banner is not at top with reserved space")
- for page in ["home","map","gate","completion","shop","projects","milestones","settings"]:
+ check(not banner.shown and insets==[0,0],"Gameplay showed a banner or reserved ad space")
+ for page in ["home","map","gate","shop","projects","milestones","settings"]:
   ads.set_context(page)
   check(banner.shown and banner.edge==AdPosition.BOTTOM.value and insets==[0,60],"Bottom banner missing or misplaced on %s for a new player"%page)
  ads.full_screen=true; ads.set_context("puzzle")
  check(not banner.shown and insets==[0,0],"Banner visible beneath a fullscreen ad")
  ads.full_screen=false; ads.set_context("map")
  check(banner.shown and insets==[0,60],"Road banner did not return after a full-screen ad")
- for page in ["diagnostics","promo",""]:
+ for page in ["puzzle","completion","diagnostics","promo",""]:
   ads.set_context(page)
   check(not banner.shown and insets==[0,0],"Banner visible in internal context %s"%page)
+ ads.set_context("map"); ads.set_context("completion")
+ check(not banner.shown and insets==[0,0],"Continue journey screen retained the road banner")
+ ads.set_context("puzzle"); ads._emit_banner_insets(60)
+ check(insets==[0,0] and not banner.shown,"Late banner callback reserved gameplay space")
+ ads.set_context("completion"); ads._emit_banner_insets(60)
+ check(insets==[0,0] and not banner.shown,"Late banner callback reserved completion space")
  ads.set_context("map"); ads.banner_ready=false; ads.set_context("map")
  check(not banner.shown and insets==[0,0],"Unloaded road banner left reserved space")
  ads.banner_ready=true; ads.set_context("map")

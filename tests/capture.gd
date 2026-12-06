@@ -21,6 +21,15 @@ func setup() -> void:
   await process_frame; await process_frame
   progress.data=progress.fresh(); progress.data.tutorial_step=7; progress.data.areas_unlocked=range(15)
   var suffix="-%dx%d"%[dimensions.x,dimensions.y]
+  if "--restart" in OS.get_cmdline_user_args():
+   for id in range(1,4):
+    progress.complete(id,false); progress.record_clear(id,1 if id==3 else 2,1 if id==1 else 0)
+   progress.save(); progress.data=progress.fresh(); progress.load_save()
+   game.map_district=0; game.level_map(); await shot("stars-after-reopen"+suffix)
+   game.open_level(1); game._banner_insets(60,60); await shot("gameplay-banner-free"+suffix)
+   game.board=game.level.solution.duplicate(); await game.run_puzzle()
+   game._banner_insets(60,60); await shot("completion-banner-free"+suffix)
+   continue
   if "--large" in OS.get_cmdline_user_args():
    for stage_id in [201,240,241,300]:
     game.open_level(stage_id); game._banner_height(60)

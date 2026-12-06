@@ -36,6 +36,10 @@ func load_save() -> void:
   var parsed=parser.data
   if valid_save(parsed):
    data.merge(parsed,true)
+   # JSON numbers become floats; Array.has() distinguishes float and int IDs.
+   # Restore integer identity so completed nodes, stars and replay checks survive restarts.
+   data.completed=data.completed.map(func(id): return int(id))
+   data.areas_unlocked=data.areas_unlocked.map(func(id): return int(id))
    if not parsed.has("areas_unlocked"):
     data.areas_unlocked=range(mini(districts.size(),int(parsed.completed.size()/20)+1))
    if not parsed.has("tutorial_step") and not parsed.completed.is_empty(): data.tutorial_step=7
@@ -65,7 +69,7 @@ func valid_save(value: Variant) -> bool:
   if option in ["reduced_motion","contrast"] and not value.settings.has(option): continue
   if not value.settings.get(option) is bool: return false
  for id in value.completed:
-  if not (id is float or id is int) or id<1 or id>levels.size(): return false
+  if not (id is float or id is int) or id<1 or id>levels.size() or id!=int(id): return false
  var unique: Dictionary={}
  for id in value.completed: unique[int(id)]=true
  if unique.size()!=value.completed.size(): return false

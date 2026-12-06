@@ -1,5 +1,5 @@
 extends Node
-const BOTTOM_BANNER_CONTEXTS = ["home","map","gate","completion","shop","projects","milestones","settings"]
+const BOTTOM_BANNER_CONTEXTS = ["home","map","gate","shop","projects","milestones","settings"]
 signal banner_height_changed(pixels: int)
 signal banner_insets_changed(top: int, bottom: int)
 signal changed
@@ -159,11 +159,12 @@ func invalidate() -> void:
  _end_interstitial()
 
 func _emit_banner_insets(pixels: int) -> void:
- banner_height_changed.emit(pixels)
- banner_insets_changed.emit(pixels if context=="puzzle" else 0,pixels if context!="puzzle" else 0)
+ var visible_pixels=pixels if banner_visible_here() and not full_screen else 0
+ banner_height_changed.emit(visible_pixels)
+ banner_insets_changed.emit(0,visible_pixels)
 
 func banner_visible_here() -> bool:
- return context=="puzzle" or context in BOTTOM_BANNER_CONTEXTS
+ return context in BOTTOM_BANNER_CONTEXTS
 
 func set_context(value: String) -> void:
  if value=="completion" and context!="completion": rewarded_on_completion=false
@@ -171,7 +172,7 @@ func set_context(value: String) -> void:
  if banner==null: _emit_banner_insets(0)
  if banner!=null:
   if banner_visible_here() and not full_screen and banner_ready:
-   banner.set_position(AdPosition.TOP if context=="puzzle" else AdPosition.BOTTOM)
+   banner.set_position(AdPosition.BOTTOM)
    banner.show()
    _emit_banner_insets(maxi(0,banner.get_height_in_pixels()))
   else:
@@ -190,7 +191,7 @@ func load_banner() -> void:
  var epoch=generation
  banner_generation+=1
  var banner_epoch=banner_generation
- banner=AdView.new(ProjectSettings.get_setting("gameplay/ads/banner_android_unit_id"),AdSize.get_current_orientation_anchored_adaptive_banner_ad_size(AdSize.FULL_WIDTH),AdPosition.TOP if context=="puzzle" else AdPosition.BOTTOM)
+ banner=AdView.new(ProjectSettings.get_setting("gameplay/ads/banner_android_unit_id"),AdSize.get_current_orientation_anchored_adaptive_banner_ad_size(AdSize.FULL_WIDTH),AdPosition.BOTTOM)
  banner.hide()
  banner.ad_listener.on_ad_loaded=func():
   if epoch!=generation or banner_epoch!=banner_generation: return

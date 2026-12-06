@@ -718,6 +718,8 @@ func _ad_result(placement: String, earned: bool) -> void:
 func _banner_height(pixels: int) -> void:
  _banner_insets(pixels if screen=="puzzle" else 0,pixels if screen!="puzzle" else 0)
 func _banner_insets(top: int, bottom: int) -> void:
+ # Ignore late native callbacks after entering either banner-free screen.
+ if screen in ["puzzle","completion"]: top=0; bottom=0
  deferred_insets=Vector2i(top,bottom)
  if is_instance_valid(route_grid) and (route_grid.tracking or route_grid.multi_touch): return
  var window=DisplayServer.window_get_size()
