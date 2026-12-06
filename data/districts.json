@@ -56,7 +56,37 @@
   {
     "name": "Glasshouse Gardens",
     "icon": "flower",
-    "description": "Master three intertwined recipes and restore the glasshouse.",
+    "description": "Grow to four and five colour pairs. Match A\u2013E to a\u2013e.",
     "project": "Garden glasshouse"
+  },
+  {
+    "name": "Riverside Works",
+    "icon": "repairs",
+    "description": "A bigger 7\u00d77 workshop. Five pairs and room for clever bends.",
+    "project": "Canal footbridge"
+  },
+  {
+    "name": "Orchard Terrace",
+    "icon": "flower",
+    "description": "Explore 7\u00d77 routes around machines and blocked tiles.",
+    "project": "Orchard fruit cart"
+  },
+  {
+    "name": "Lakeside Studio",
+    "icon": "paint",
+    "description": "The board grows to 8\u00d78. Plan every connection.",
+    "project": "Studio cabinet"
+  },
+  {
+    "name": "Lantern Promenade",
+    "icon": "calendar",
+    "description": "Five long routes share an 8\u00d78 workshop.",
+    "project": "Clock kiosk"
+  },
+  {
+    "name": "Grand Conservatory",
+    "icon": "flower",
+    "description": "Master spacious 8\u00d78 puzzles and restore the final pavilion.",
+    "project": "Glass pavilion"
   }
 ]

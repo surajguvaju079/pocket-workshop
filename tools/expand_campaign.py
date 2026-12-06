@@ -14,10 +14,11 @@ def key(cell):
 def direction(a, b):
     return DIRECTIONS.index((b[0]-a[0], b[1]-a[1]))
 
-def route(rng, length, forbidden=frozenset()):
+def route(rng, length, forbidden=frozenset(), size=6):
     """Bounded DFS; require multiple bends and boundary source/bench endpoints."""
     for _ in range(200):
-        available = [p for p in EDGE if p not in forbidden]
+        edge = EDGE if size==6 else [(x,y) for y in range(size) for x in range(size) if x in (0,size-1) or y in (0,size-1)]
+        available = [p for p in edge if p not in forbidden]
         if not available:
             break
         start = rng.choice(available)
@@ -28,11 +29,11 @@ def route(rng, length, forbidden=frozenset()):
                 return None
             if len(path) == length:
                 bends = sum(direction(path[i-1], path[i]) != direction(path[i], path[i+1]) for i in range(1, len(path)-1))
-                return path if path[-1] in EDGE and bends >= 2 else None
+                return path if path[-1] in edge and bends >= 2 else None
             neighbors = [(path[-1][0]+dx, path[-1][1]+dy) for dx, dy in DIRECTIONS]
             rng.shuffle(neighbors)
             for nxt in neighbors:
-                if 0 <= nxt[0] < 6 and 0 <= nxt[1] < 6 and nxt not in seen and nxt not in forbidden:
+                if 0 <= nxt[0] < size and 0 <= nxt[1] < size and nxt not in seen and nxt not in forbidden:
                     result = walk(path+[nxt], seen | {nxt})
                     if result:
                         return result
@@ -42,7 +43,7 @@ def route(rng, length, forbidden=frozenset()):
             return found
     return None
 
-def stage(stage_id, paths, recipes, name, difficulty, rng):
+def stage(stage_id, paths, recipes, name, difficulty, rng, size=6):
     fixed, solution, deliveries = {}, {}, []
     for lane, (path, recipe) in enumerate(zip(paths, recipes)):
         fixed[key(path[0])] = dict(kind='source', dir=direction(path[0],path[1]), lane=lane)
@@ -56,11 +57,11 @@ def stage(stage_id, paths, recipes, name, difficulty, rng):
                 solution[key(cell)] = direction(cell,path[i+1])
         deliveries.append(dict(start=key(path[0]), recipe=recipe, lane=lane))
     occupied = {cell for path in paths for cell in path}
-    for y in range(6):
-        for x in range(6):
+    for y in range(size):
+        for x in range(size):
             if (x,y) not in occupied and rng.random() < .35:
                 fixed[key((x,y))] = dict(kind='obstacle')
-    return dict(id=stage_id, district=3 if stage_id<=80 else 4, name=name, size=6, fixed=fixed, solution=solution, inventory=len(solution), deliveries=deliveries, difficulty=difficulty)
+    return dict(id=stage_id, district=3 if stage_id<=80 else 4, name=name, size=size, fixed=fixed, solution=solution, inventory=len(solution), deliveries=deliveries, difficulty=difficulty)
 
 def main():
     rng = random.Random(20261203)
@@ -96,7 +97,7 @@ def main():
     from extend_campaign import extend_levels
     levels = extend_levels(levels)
     (ROOT/'data/levels.json').write_text(json.dumps(levels,indent=2)+'\n')
-    print('200 unique-route stages generated; existing IDs and reference routes retained.')
+    print('300 unique-route stages generated; existing IDs and reference routes retained.')
 
 if __name__=='__main__':
     main()

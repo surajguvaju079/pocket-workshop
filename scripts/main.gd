@@ -2,6 +2,8 @@ extends Control
 const Icons = preload("res://scripts/ui_icons.gd")
 const TileMarker = preload("res://scripts/tile_marker.gd")
 const CHECK_NUMBERS = ["1","2","3","4","5","6","7","8","9","10"]
+const RouteTracks = preload("res://scripts/route_tracks.gd")
+const BoardView = preload("res://scripts/board_view.gd")
 const RouteGrid = preload("res://scripts/route_grid.gd")
 const Puzzle = preload("res://scripts/puzzle.gd")
 const Repair = preload("res://scripts/repair.gd")
@@ -9,7 +11,7 @@ const Art = preload("res://scripts/game_art.gd")
 const JourneyMap = preload("res://scripts/journey_map.gd")
 const Town = preload("res://scripts/town.gd")
 const INK = Color("234b44")
-const ARROWS = ["↑","→","↓","←"]
+const DIRECTION_NAMES = ["up","right","down","left"]
 var margin: MarginContainer
 var shell: Control
 var map_hud: VBoxContainer
@@ -19,12 +21,12 @@ var hint_reward_button: Button
 var coach: VBoxContainer
 var deferred_insets := Vector2i.ZERO
 var scroll: ScrollContainer
-var tool_buttons: Array[Button] = []
-var undo_button: Button
-var reset_button: Button
+var erase_button: Button
 var run_button: Button
 var hint_button: Button
 var map_district := -1
+var track_renderer: Node2D
+var board_view: ScrollContainer
 var route_grid: GridContainer
 var run_attempts := 0
 var hints_taken := 0
@@ -34,10 +36,8 @@ var preview_item := ""
 var content: VBoxContainer
 var level: Dictionary
 var board: Dictionary = {}
-var history: Array = []
 var cells: Dictionary = {}
 var checkpoint_tiles: Dictionary = {}
-var direction := 1
 var erase := false
 var daily := false
 var running := false
@@ -130,7 +130,7 @@ func clear_page(name: String) -> void:
  running=false
  screen=name
  hint_reward_button=null; coach=null
- route_grid=null; journey_canvas=null
+ route_grid=null; board_view=null; track_renderer=null; journey_canvas=null
  for child in map_hud.get_children():
   map_hud.remove_child(child); child.queue_free()
  map_hud.visible=name=="map"
@@ -142,7 +142,6 @@ func clear_page(name: String) -> void:
  Ads.set_context(name)
  scroll.scroll_deadzone=8
  scroll.scroll_vertical=0
- tool_buttons.clear()
  content.modulate.a=1
  for child in content.get_children():
   content.remove_child(child); child.queue_free()
@@ -281,7 +280,7 @@ func level_map(arrival_from: int=-1) -> void:
  var parts=Progress.project_parts(map_district)
  icon_label("%d / 20 repairs · %d / 60 stars"%[parts,Progress.area_stars(map_district)],"star_filled",map_hud,14,Icons.GOLD)
  var route=JourneyMap.new(); journey_canvas=route
- route.district=map_district; route.current=Progress.unlocked(); route.completed=Progress.data.completed.duplicate(); route.records=Progress.data.records.duplicate(true)
+ route.district_count=Progress.districts.size(); route.district=map_district; route.current=Progress.unlocked(); route.completed=Progress.data.completed.duplicate(); route.records=Progress.data.records.duplicate(true)
  route.arrival_from=arrival_from; route.reduced_motion=Progress.data.settings.reduced_motion
  route.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  route.stage_selected.connect(open_level)
@@ -349,28 +348,33 @@ func open_level(id: int, is_daily: bool=false) -> void:
   if level.fixed.has(cell): stale.append(cell)
  for cell in stale: board.erase(cell)
  if not stale.is_empty(): persist_board()
- history.clear(); direction=1; erase=false
- if training_here() and int(Progress.data.tutorial_step)==3:
-  var before_rotation=board.duplicate(); before_rotation["1,1"]=1; history.append(before_rotation)
+ erase=false
+ if training_here() and int(Progress.data.tutorial_step)==3 and not board.has("1,1"): Progress.training_step(4)
  run_attempts=0; hints_taken=0; earned_stars=0
  Telemetry.event("level_start",{"level":id,"daily":daily})
  puzzle_page()
 func puzzle_page() -> void:
  clear_page("puzzle")
+ if int(level.size)>6: content.add_theme_constant_override("separation",4)
  header("Daily replay" if daily else "Repair %02d / %d"%[int(level.id),Progress.levels.size()],level.name)
  var recipes: Array=[]
  for delivery in level.deliveries:
-  var steps: Array=[("Material %d" if int(level.id)<=5 else "%d")%(int(delivery.lane)+1)]
-  for machine in delivery.recipe: steps.append({"cut":"Saw","polish":"Polish","paint":"Tint"}.get(machine,machine))
-  steps.append("Bench %d"%(int(delivery.lane)+1)); recipes.append(" → ".join(steps))
- icon_label("\n".join(recipes),"route",null,14)
+  var steps: Array=[Puzzle.source_label(int(delivery.lane))]
+  for machine in delivery.recipe:
+   var names={"cut":"S","polish":"P","paint":"T"} if int(level.size)>6 else {"cut":"Saw","polish":"Polish","paint":"Tint"}
+   steps.append(names.get(machine,machine))
+  steps.append(Puzzle.target_label(int(delivery.lane))); recipes.append(" → ".join(steps))
+ var recipe_box=GridContainer.new(); recipe_box.columns=2 if level.deliveries.size()>3 else 1; recipe_box.add_theme_constant_override("v_separation",0); recipe_box.add_theme_constant_override("h_separation",8); content.add_child(recipe_box)
+ for i in range(recipes.size()):
+  var recipe=icon_label(recipes[i],"route",recipe_box,14,RouteTracks.dark(int(level.deliveries[i].lane)))
+  recipe.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
  checkpoint_tiles.clear()
  var rules: Array=[]
  for delivery in level.deliveries:
   var checks: Array=delivery.get("checkpoints",[])
   var names: Array=[]
   for i in range(checks.size()):
-   var marker=(str(int(delivery.lane)+1)+":" if level.deliveries.size()>1 else "")+CHECK_NUMBERS[i]
+   var marker=(Puzzle.source_label(int(delivery.lane))+":" if level.deliveries.size()>1 else "")+CHECK_NUMBERS[i]
    checkpoint_tiles[checks[i]]={"label":marker,"lane":int(delivery.lane),"index":i}
    names.append(marker)
   if not names.is_empty(): rules.append(" → ".join(names))
@@ -378,10 +382,11 @@ func puzzle_page() -> void:
  if training_here():
   coach=card(); coach.add_theme_constant_override("separation",4); update_coach()
  elif int(level.id)<=3:
-  label(["Drag from material 1 to bench 1 to build a route. Tap a belt to turn it.", "Tap an existing conveyor to rotate it. Undo and Reset let you experiment freely.", "Match each numbered material to its bench. Run when your route is connected."][int(level.id)-1],15)
- if int(level.id) in [4,6,21,26,41,61,81,101,121,141,161,181]:
-  label({101:"Plan the entire route before placing belts. Each entrance matters.",121:"Two recipes share a small space. Plan both before committing.",141:"Follow every numbered check and blue entrance in order.",161:"Three materials, three benches. Each route has its own numbered checks.",181:"Three mixed recipes. Check every machine and keep the routes separate.",4:"Place belts on the checks. Visit them in order before the bench.",26:"Blue edges are machine entrances. Arrows show exits.",6:"The saw is fixed. Guide material in, then follow its exit arrow.",21:"Machine exits are fixed. Follow the recipe order.",41:"1:1 means material 1, check 1. Keep the two routes separate.",61:"T adds a tint. Feed the tinting station, then follow its fixed exit.",81:"Both routes need tint. Check each material’s recipe."}[int(level.id)],14)
- var grid=RouteGrid.new(); grid.columns=6
+  label(["Draw a light track from A to a. Tap a segment to turn it.", "Tap a segment to turn it. Use Erase to remove tracks and redraw.", "Match each uppercase source to its lowercase target. Run when your route is connected."][int(level.id)-1],15)
+ if int(level.id) in [4,6,21,26,41,61,81,101,121,141,161,181,191]:
+  label({101:"Plan the entire route before placing tracks. Each entrance matters.",121:"Two recipes share a small space. Plan both before committing.",141:"Follow every numbered check and blue entrance in order.",161:"Three materials, three benches. Each route has its own numbered checks.",181:"Four colours: connect A–D to a–d. Keep the routes separate.",191:"Five colours: connect A–E to a–e. Plan around the blocked tiles.",4:"Place track segments on the checks. Visit them in order before the bench.",26:"Blue edges are machine entrances. Coloured sockets show exits.",6:"The saw is fixed. Guide material in, then follow its coloured outlet.",21:"Machine outlets are fixed. Follow the recipe order.",41:"A:1 means source A, check 1. Keep the two routes separate.",61:"T adds a tint. Feed the tinting station, then follow its fixed outlet.",81:"Both routes need tint. Check each material’s recipe."}[int(level.id)],14)
+ if int(level.size)>6: label("%d × %d · Pinch to zoom · Two fingers to move"%[int(level.size),int(level.size)],13)
+ var grid=RouteGrid.new(); grid.columns=int(level.size)
  route_grid=grid
  grid.route_drawn.connect(draw_route)
  grid.path_changed.connect(preview_route)
@@ -389,37 +394,41 @@ func puzzle_page() -> void:
  grid.gesture_finished.connect(func():
   scroll.scroll_deadzone=8
   if screen=="puzzle":
+   if is_instance_valid(track_renderer): track_renderer.set_preview([])
+   if is_instance_valid(status) and status.text.begins_with("Release to "): status.text="Draw matching letters · Tap a segment to turn it."
    refresh_board(); _banner_insets(deferred_insets.x,deferred_insets.y))
  grid.size_flags_horizontal=Control.SIZE_EXPAND_FILL
  grid.add_theme_constant_override("h_separation",4); grid.add_theme_constant_override("v_separation",4)
- content.add_child(grid)
- for y in range(6):
-  for x in range(6):
+ board_view=BoardView.new(); content.add_child(board_view); board_view.add_child(grid)
+ grid.board_gesture.connect(board_view.transform_board)
+ for y in range(int(level.size)):
+  for x in range(int(level.size)):
    var key="%d,%d"%[x,y]
    var b=button("",func():
     if not grid.suppress_tap: edit_cell(key)
    ,grid)
    b.set_meta("cell",key)
-   b.custom_minimum_size=Vector2(48,48)
+   b.custom_minimum_size=Vector2(30,30)
    b.size_flags_horizontal=Control.SIZE_EXPAND_FILL
    b.add_theme_font_size_override("font_size",22)
    cells[key]=b
    var tile: Dictionary=level.fixed.get(key,{})
-   if checkpoint_tiles.has(key) or tile.has("entry_dir"):
-    var marker=TileMarker.new(); marker.entry_dir=int(tile.get("entry_dir",-1))
+   if checkpoint_tiles.has(key) or tile.has("entry_dir") or tile.has("dir"):
+    var marker=TileMarker.new(); marker.entry_dir=int(tile.get("entry_dir",-1)); marker.exit_dir=int(tile.get("dir",-1)); marker.lane=int(tile.get("lane",0)); marker.z_index=4
     if checkpoint_tiles.has(key):
      marker.checkpoint=checkpoint_tiles[key].label; marker.lane=int(checkpoint_tiles[key].lane)
+     b.set_meta("checkpoint",true)
      b.add_theme_constant_override("outline_size",0)
     b.add_child(marker)
- inventory_label=label("",13)
- if not training_here() or int(Progress.data.tutorial_step)>=6:
-  var tools=row()
-  for i in range(4): tool_buttons.append(button(ARROWS[i],func(): direction=i; erase=false; update_tools(),tools))
-  tool_buttons.append(button("Erase",func(): erase=true; update_tools(),tools,"erase"))
-  tool_buttons.back().custom_minimum_size.x=88
+ track_renderer=RouteTracks.new(); track_renderer.z_index=2; grid.add_child(track_renderer)
+ grid.resized.connect(track_renderer.queue_redraw)
+ board_view.configure(grid,cells,int(level.size))
+ inventory_label=label("",13,dock if int(level.size)>6 else null)
  var actions=row(dock)
- undo_button=button("Undo",undo,actions,"undo"); undo_button.tooltip_text="Undo last move"
- reset_button=button("Reset",confirm_reset,actions,"reset"); reset_button.tooltip_text="Reset route"
+ erase_button=button("Erase",toggle_erase,actions,"erase")
+ erase_button.toggle_mode=true; erase_button.tooltip_text="Toggle erasing. Tap again to draw."
+ var erase_style=theme.get_stylebox("pressed","Button").duplicate(); erase_style.bg_color=Color("f1d59c"); erase_style.border_color=Color("b48b42"); erase_style.set_border_width_all(2)
+ erase_button.add_theme_stylebox_override("pressed",erase_style)
  run_button=primary(button("Run",run_puzzle,actions,"play"))
  var hints=row(dock)
  hint_button=button("Hint · 50 coins",hint,hints,"hint")
@@ -429,7 +438,7 @@ func puzzle_page() -> void:
   ad_style.content_margin_top=6; ad_style.content_margin_bottom=6
   hint_reward_button.add_theme_stylebox_override(state,ad_style)
  for control in [hint_button,hint_reward_button]: control.clip_text=true
- for control in [undo_button,reset_button,hint_button,hint_reward_button,run_button]:
+ for control in [erase_button,hint_button,hint_reward_button,run_button]:
   control.add_theme_font_size_override("font_size",14)
   control.add_theme_constant_override("icon_max_width",16); control.add_theme_constant_override("h_separation",4)
  status=label("Build a route, then press Run.",13,dock)
@@ -445,24 +454,24 @@ func refresh_board() -> void:
   var tile: Dictionary=level.fixed.get(key,{})
   var kind=tile.get("kind","")
   var text="·"; var color=Color("e7e9de")
-  b.tooltip_text="Empty tile: place a conveyor"
-  if kind=="source": text="%d%s"%[int(tile.lane)+1,ARROWS[int(tile.dir)]]; color=Color("f1c986")
-  elif kind=="bench": text="⌂%d"%(int(tile.lane)+1); color=Color("b4d6c0")
-  elif kind=="cut": text="S"+ARROWS[int(tile.dir)]; color=Color("e8ba99")
-  elif kind=="polish": text="P"+ARROWS[int(tile.dir)]; color=Color("c5bfd9")
-  elif kind=="paint": text="T"+ARROWS[int(tile.dir)]; color=Color("e4b6c7")
+  b.tooltip_text="Empty tile: draw a track"
+  if kind=="source": text=Puzzle.source_label(int(tile.lane)); color=RouteTracks.light(int(tile.lane)).lightened(0.1)
+  elif kind=="bench": text=Puzzle.target_label(int(tile.lane)); color=RouteTracks.light(int(tile.lane)).lightened(0.23)
+  elif kind=="cut": text="S"; color=Color("e8ba99")
+  elif kind=="polish": text="P"; color=Color("c5bfd9")
+  elif kind=="paint": text="T"; color=Color("e4b6c7")
   elif kind=="obstacle": text="▧"; color=Color("d3d2c6")
-  elif board.has(key): text=ARROWS[int(board[key])]; color=Color("c9ded3")
+  elif board.has(key): text=""; color=Color("e9eee6")
   b.text=text
   if checkpoint_tiles.has(key):
-   b.add_theme_font_size_override("font_size",20)
-   b.tooltip_text="Material %d · Checkpoint %d · Place a belt here"%[int(checkpoint_tiles[key].lane)+1,int(checkpoint_tiles[key].index)+1]
+   b.add_theme_font_size_override("font_size",clampi(int(b.custom_minimum_size.y*0.38),13,30))
+   b.tooltip_text="Source %s · Checkpoint %d · Place a track here"%[Puzzle.source_label(int(checkpoint_tiles[key].lane)),int(checkpoint_tiles[key].index)+1]
    if not board.has(key): color=Color("dce9e4")
   if kind!="": b.tooltip_text={"source":"Material source", "bench":"Delivery bench", "cut":"Saw: fixed exit direction", "polish":"Polish: fixed exit direction", "obstacle":"Blocked tile", "paint":"Tint: fixed exit direction"}.get(kind,kind)
-  elif board.has(key): b.tooltip_text="Conveyor: tap to rotate"
+  elif board.has(key): b.tooltip_text="Track: tap to turn the outlet"
   var s=StyleBoxFlat.new(); s.bg_color=color; s.set_corner_radius_all(9)
   if checkpoint_tiles.has(key):
-   s.content_margin_top=22; s.content_margin_bottom=0
+   s.content_margin_top=clampf(b.custom_minimum_size.y*0.38,14,24); s.content_margin_bottom=0
    s.content_margin_left=4; s.content_margin_right=4
   s.border_color=Color("284c42") if Progress.data.settings.contrast else color.darkened(0.1)
   s.set_border_width_all(2 if Progress.data.settings.contrast else 1)
@@ -474,45 +483,46 @@ func refresh_board() -> void:
   b.modulate=Color.WHITE
   if training_here() and int(Progress.data.tutorial_step) in [1,2] and key=="1,1":
    s.border_color=Icons.GOLD; s.set_border_width_all(3)
- if is_instance_valid(undo_button): undo_button.disabled=history.is_empty() or running
- if is_instance_valid(reset_button): reset_button.disabled=board.is_empty() or running or (training_here() and int(Progress.data.tutorial_step)<4)
+ if is_instance_valid(erase_button):
+  erase_button.disabled=running or (training_here() and int(Progress.data.tutorial_step)<3)
+  erase_button.set_pressed_no_signal(erase)
+  erase_button.text="Erase on" if erase else "Erase"
  if is_instance_valid(run_button): run_button.disabled=running
  if is_instance_valid(hint_button):
   hint_button.text="Hint · credit (%d)"%Progress.data.hint_credits if Progress.data.hint_credits>0 else "Hint · 50 coins"
   hint_button.tooltip_text="Use an ad-earned hint" if Progress.data.hint_credits>0 else "50 coins or complete a rewarded ad"
   hint_button.disabled=running or (Progress.data.hint_credits<=0 and Progress.data.coins<50) or (training_here() and int(Progress.data.tutorial_step)<6)
  _refresh_hint_ad()
- for target in [[undo_button,3],[run_button,5],[hint_button,6]]:
+ for target in [[erase_button,3],[run_button,5],[hint_button,6]]:
   if is_instance_valid(target[0]) and training_here() and int(Progress.data.tutorial_step)==target[1]:
    var glow=StyleBoxFlat.new(); glow.bg_color=Color("f1d59c"); glow.set_corner_radius_all(14); glow.set_content_margin_all(8); glow.border_color=Icons.GOLD; glow.set_border_width_all(3)
    target[0].add_theme_stylebox_override("normal",glow); target[0].add_theme_color_override("font_color",INK)
   elif is_instance_valid(target[0]):
    target[0].remove_theme_stylebox_override("normal"); target[0].remove_theme_color_override("font_color")
    if target[0]==run_button: primary(run_button)
+ if is_instance_valid(track_renderer): track_renderer.sync(level,board,cells)
  var legend=""
  for tile in level.fixed.values():
   if tile.kind=="cut" and not "S saw" in legend: legend+="  ·  S saw"
   if tile.kind=="polish" and not "P polish" in legend: legend+="  ·  P polish"
   if tile.kind=="paint" and not "T tint" in legend: legend+="  ·  T tint"
- inventory_label.text=("USE ALL BELTS  %d / %d" if level.get("exact_inventory",false) else "BELTS  %d / %d")%[board.size(),int(level.inventory)]+legend
+ inventory_label.text=("USE ALL TRACKS  %d / %d" if level.get("exact_inventory",false) else "TRACKS  %d / %d")%[board.size(),int(level.inventory)]+(legend if int(level.size)<=6 else "")
 func edit_cell(key: String) -> void:
  if running: return
- if training_here() and int(Progress.data.tutorial_step)<=3 and (key!="1,1" or int(Progress.data.tutorial_step) in [0,3]):
+ if training_here() and int(Progress.data.tutorial_step)<=3 and (key!="1,1" or int(Progress.data.tutorial_step)==0 or (int(Progress.data.tutorial_step)==3 and not erase)):
   status.text="Follow the guide above, or tap Skip to explore."; return
  if level.fixed.has(key):
   inspect_tile(key); return
  if erase and not board.has(key): return
  if not board.has(key) and not erase and board.size()>=int(level.inventory):
-  status.text="All conveyors are in use. Erase one or try Undo."; return
- history.append(board.duplicate())
+  status.text="All track segments are in use. Erase a segment to redraw it."; return
+ var erasing=erase
  if erase: board.erase(key)
  elif board.has(key): board[key]=(int(board[key])+1)%4
- else: board[key]=direction
- persist_board(); refresh_board(); training_event("edit")
+ else: board[key]=1
+ if erasing and board.is_empty(): erase=false
+ persist_board(); refresh_board(); training_event("erase" if erasing else "edit")
  if Progress.data.settings.haptics and OS.get_name()=="Android": Input.vibrate_handheld(12)
-func undo() -> void:
- if running or history.is_empty(): return
- board=history.pop_back(); persist_board(); refresh_board(); training_event("undo")
 func persist_board() -> void:
  Progress.data.boards[str(int(level.id))]=board.duplicate(); Progress.save()
 func watch_hint_ad() -> void:
@@ -532,7 +542,6 @@ func hint() -> void:
  if target.is_empty(): status.text="Your route is ready. Press Run!"; return
  if not Progress.spend_hint():
   status.text="A hint costs 50 coins or one completed rewarded ad."; return
- history.append(board.duplicate())
  hints_taken+=1
  Progress.data.hints[id]=used+1
  if not board.has(target) and board.size()>=int(level.inventory):
@@ -541,7 +550,7 @@ func hint() -> void:
  board[target]=int(level.solution[target]); persist_board(); refresh_board()
  training_event("hint")
  cells[target].modulate=Color("f5c270")
- status.text="One correct belt highlighted. Follow the recipe from here."
+ status.text="One correct track segment highlighted. Follow the recipe from here."
  coin_label.text="%d coins"%Progress.data.coins
  Telemetry.event("hint",{"level":int(level.id)})
 func run_puzzle() -> void:
@@ -553,17 +562,21 @@ func run_puzzle() -> void:
  refresh_board()
  var token=run_id
  var result=Puzzle.simulate(level,board)
- for trail in result.trails:
-  for key in trail:
-   if token!=run_id: return
-   if cells.has(key): cells[key].modulate=Color("f4ca83")
-   await get_tree().create_timer(0.02 if Progress.data.settings.reduced_motion else 0.12).timeout
+ if is_instance_valid(track_renderer): track_renderer.clear_flow()
+ for i in range(result.trails.size()):
+  if token!=run_id: return
+  var trail: Array=result.trails[i]
+  var duration=maxf(0.02,float(trail.size())*(0.02 if Progress.data.settings.reduced_motion else 0.12))
+  if is_instance_valid(track_renderer): track_renderer.start_flow(trail,int(level.deliveries[i].lane),duration,Progress.data.settings.reduced_motion)
+  await get_tree().create_timer(duration).timeout
+  if token!=run_id: return
+  if is_instance_valid(track_renderer): track_renderer.finish_flow()
  if token!=run_id: return
  running=false
  refresh_board()
  status.text=result.message
  if not result.ok:
-  if cells.has(result.cell): cells[result.cell].modulate=Color("ed927a")
+  if is_instance_valid(track_renderer): track_renderer.mark_error(result.cell)
   Telemetry.event("level_retry",{"level":int(level.id)})
   return
  completed_first=Progress.complete(int(level.id),daily)
@@ -677,7 +690,7 @@ func settings() -> void:
  button("How to play",how_to_play,privacy,"help")
  button("Art credits",art_credits,privacy,"spark")
  label("Rewarded ads are optional. Banners during play and in town, plus occasional ads between repairs, support the workshop.",14,privacy)
- label("Pocket Workshop · 0.6.0",13)
+ label("Pocket Workshop · 0.7.0",13)
  if ProjectSettings.get_setting("gameplay/ads/test_tools",false):
   button("Ad diagnostics · Test build",ad_diagnostics,null,"settings")
 func _ad_changed() -> void:
@@ -706,7 +719,7 @@ func _banner_height(pixels: int) -> void:
  _banner_insets(pixels if screen=="puzzle" else 0,pixels if screen!="puzzle" else 0)
 func _banner_insets(top: int, bottom: int) -> void:
  deferred_insets=Vector2i(top,bottom)
- if is_instance_valid(route_grid) and route_grid.tracking: return
+ if is_instance_valid(route_grid) and (route_grid.tracking or route_grid.multi_touch): return
  var window=DisplayServer.window_get_size()
  var ratio=get_viewport_rect().size.y/float(window.y) if window.y>0 else 1.0
  var safe_top=0; var safe_bottom=0
@@ -724,6 +737,7 @@ func _banner_insets(top: int, bottom: int) -> void:
  margin.add_theme_constant_override("margin_top",new_top)
  margin.add_theme_constant_override("margin_bottom",new_bottom)
  if changed_size and visible_node!=null: _keep_journey_visible.call_deferred(visible_node)
+ if changed_size and is_instance_valid(board_view): _reveal_board.call_deferred(board_view)
 func _keep_journey_visible(node: Control) -> void:
  await get_tree().process_frame
  if screen=="map" and is_instance_valid(node) and node.is_inside_tree(): scroll.ensure_control_visible(node)
@@ -731,6 +745,7 @@ func _keep_journey_visible(node: Control) -> void:
 func _layout_controls() -> void:
  var height=dock.get_combined_minimum_size().y if dock.visible else 0.0
  dock.offset_top=-height
+ dock.offset_bottom=0
  scroll.offset_bottom=-(height+8) if dock.visible else 0.0
  if is_instance_valid(map_hud):
   var top=map_hud.get_combined_minimum_size().y if map_hud.visible else 0.0
@@ -739,31 +754,29 @@ func _layout_controls() -> void:
 
 func _resize_board() -> void:
  _layout_controls.call_deferred()
- for cell in cells.values():
-  cell.custom_minimum_size.y=maxf(48,(get_viewport_rect().size.x-60)/6)
+ if is_instance_valid(board_view):
+  board_view.layout_board.call_deferred()
+  _reveal_board.call_deferred(board_view)
+func _reveal_board(view: Control) -> void:
+ for frame in range(3): await get_tree().process_frame
+ if screen!="puzzle" or not is_instance_valid(view) or view!=board_view or int(level.size)<=6: return
+ if route_grid.tracking or route_grid.multi_touch: return
+ scroll.ensure_control_visible(view)
 
+func toggle_erase() -> void:
+ if running or (training_here() and int(Progress.data.tutorial_step)<3): return
+ erase=not erase
+ update_tools()
 func update_tools() -> void:
- for i in range(tool_buttons.size()):
-  var selected=(i==4 and erase) or (i==direction and not erase)
-  tool_buttons[i].toggle_mode=true; tool_buttons[i].button_pressed=selected
-  var style=StyleBoxFlat.new(); style.bg_color=Color("f1d59c"); style.border_color=Color("b48b42"); style.set_border_width_all(2); style.set_corner_radius_all(14); style.set_content_margin_all(8)
-  tool_buttons[i].add_theme_stylebox_override("pressed",style)
+ if is_instance_valid(erase_button):
+  erase_button.set_pressed_no_signal(erase)
+  erase_button.text="Erase on" if erase else "Erase"
  if running: return
- if is_instance_valid(status): status.text="Erase selected · Tap a belt to remove it." if erase else "Drag to connect · Tap a belt to turn it."
-
-func confirm_reset() -> void:
- if running or board.is_empty(): return
- var dialog=ConfirmationDialog.new(); dialog.dialog_text="Clear this route? You can Undo afterwards."
- var token=run_id
- dialog.confirmed.connect(func():
-  if token!=run_id or running: return
-  history.append(board.duplicate()); board.clear(); persist_board(); refresh_board())
- dialog.confirmed.connect(dialog.queue_free); dialog.canceled.connect(dialog.queue_free)
- add_child(dialog); dialog.popup_centered()
+ if is_instance_valid(status): status.text="Erase on · Tap or drag over tracks. Tap Erase again to draw." if erase else "Draw matching letters · Tap a segment to turn it."
 
 func how_to_play() -> void:
  var dialog=AcceptDialog.new(); dialog.title="How to play"
- dialog.dialog_text="Drag across neighboring tiles to build a route. Undo removes the whole stroke.\n\nTap to place or turn a belt. Erase removes it.\n\nMatch each material to its bench. Visit its numbered checks in order (material:check for paired routes). Use every belt, with no unused pieces.\n\nS = saw, P = polish, T = tint. Follow the recipe. Blue edge = entrance; arrow = exit.\n\nTap machines for help. Retry as often as you like. Each hint costs 50 coins or one completed rewarded ad. Stars are optional."
+ dialog.dialog_text="Draw light tracks across neighboring tiles. Run sends a darker flow along each route. Colours grow from green A, red B and yellow C to blue D and purple E in later stages.\n\nTap to place or turn a track segment. Erase removes it.\n\nConnect A to a, B to b, and so on. Visit numbered checks in order (A:1 means source A, check 1). Use every track segment, with no unused pieces.\n\nS = saw, P = polish, T = tint. Follow the recipe. Blue edge = entrance; coloured outlet = exit.\n\nLater boards grow to 7×7 and 8×8. Pinch to zoom; move the enlarged board with two fingers.\n\nTap machines for help. Retry as often as you like. Each hint costs 50 coins or one completed rewarded ad. Stars are optional."
  dialog.get_label().autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
  dialog.get_label().custom_minimum_size.x=260
  dialog.min_size=Vector2i(300,360)
@@ -802,11 +815,11 @@ func inspect_tile(key: String) -> void:
  var tile: Dictionary=level.fixed[key]
  var kind: String=tile.kind
  if kind=="obstacle": status.text="Blocked tile · Build your route around it."
- elif kind=="bench": status.text="Bench %d · Deliver material %d here."%[int(tile.lane)+1,int(tile.lane)+1]
- elif kind=="source": status.text="Material %d · Fixed exit %s"%[int(tile.lane)+1,ARROWS[int(tile.dir)]]
+ elif kind=="bench": status.text="Target %s · Connect source %s here."%[Puzzle.target_label(int(tile.lane)),Puzzle.source_label(int(tile.lane))]
+ elif kind=="source": status.text="Source %s · Fixed exit %s"%[Puzzle.source_label(int(tile.lane)),DIRECTION_NAMES[int(tile.dir)]]
  else:
   var machine: String={"cut":"Saw","polish":"Polish","paint":"Tint"}.get(kind,kind)
-  status.text="%s · Enter from %s (blue edge), exit %s"%[machine,["below","left","above","right"][int(tile.entry_dir)],ARROWS[int(tile.dir)]] if tile.has("entry_dir") else "%s · Any entry, fixed exit %s"%[machine,ARROWS[int(tile.dir)]]
+  status.text="%s · Enter from %s (blue edge), exit %s"%[machine,["below","left","above","right"][int(tile.entry_dir)],DIRECTION_NAMES[int(tile.dir)]] if tile.has("entry_dir") else "%s · Any entry, fixed exit %s"%[machine,DIRECTION_NAMES[int(tile.dir)]]
  cells[key].modulate=Color("f3d49e")
 func draw_route(path: Array) -> void:
  if running or path.size()<2: return
@@ -833,16 +846,18 @@ func draw_route(path: Array) -> void:
   proposed[cell]=Puzzle.STEPS.find(to-from)
  if proposed==board: return
  if proposed.size()>int(level.inventory):
-  status.text="Not enough belts for that stroke. Shorten it or erase a few."; return
- history.append(board.duplicate()); board=proposed
+  status.text="Not enough track segments for that stroke. Shorten it or erase a few."; return
+ var erasing=erase
+ board=proposed
+ if erasing and board.is_empty(): erase=false
  persist_board(); refresh_board(); training_event("draw")
- status.text="Route placed · Undo removes the whole stroke."
+ status.text="Tracks erased · Draw again to reconnect." if erasing else "Route placed · Run to test your connections."
  if Progress.data.settings.haptics and OS.get_name()=="Android": Input.vibrate_handheld(12)
 
 func preview_route(path: Array) -> void:
  if running: return
- for cell in cells: cells[cell].modulate=Color("f3d49e") if cell in path else Color.WHITE
- status.text="Release to build · Undo removes the whole stroke."
+ if is_instance_valid(track_renderer): track_renderer.set_preview(path,erase)
+ status.text="Release to erase tracks." if erase else "Release to build your track."
 
 func refresh_milestones() -> void:
  var position=scroll.scroll_vertical
@@ -869,11 +884,11 @@ func update_coach() -> void:
  title.get_parent().size_flags_horizontal=Control.SIZE_EXPAND_FILL
  var skip=button("Skip",skip_training,heading); skip.add_theme_font_size_override("font_size",13); skip.size_flags_horizontal=Control.SIZE_SHRINK_END
  label([
-  "Welcome! Build a conveyor from material 1 to bench 1. Let’s try it together.",
-  "Tap the gold tile beside material 1 to place your first belt.",
-  "Tap that belt again. It turns clockwise — handy for corners!",
-  "Tap Undo below to turn it back. Every move can be undone.",
-  "Drag from material 1 along the row to bench 1. Release to build the whole route.",
+  "Welcome! Connect uppercase A to lowercase a. Let’s try it together.",
+  "Tap the gold tile beside A to place your first track segment.",
+  "Tap that segment again. Its outlet turns clockwise — handy for corners!",
+  "Tap Erase, then tap that turned track to remove it.",
+  "Erase is off. Drag from A along the row to a, then release.",
   "Your route is connected. Tap Run to deliver the material and restore one chair part.",
   "You earned 100 coins! Hint costs 50 coins, or watch an available ad to earn a credit. Skip to save your coins."
  ][step],14,coach)
@@ -885,10 +900,11 @@ func training_event(action: String) -> void:
  var next=step
  if step==1 and action=="edit" and int(board.get("1,1",-1))==1: next=2
  elif step==2 and action=="edit" and int(board.get("1,1",-1))==2: next=3
- elif step==3 and action=="undo" and int(board.get("1,1",-1))==1: next=4
+ elif step==3 and action=="erase" and not board.has("1,1"): next=4
  elif step==4 and Puzzle.simulate(level,board).ok: next=5
  elif step==6 and action=="hint": next=7
  if next==step: return
+ if next==4: erase=false
  Progress.training_step(next)
  if next==7:
   Telemetry.event("tutorial_complete")

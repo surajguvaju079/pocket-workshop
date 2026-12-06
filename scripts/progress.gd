@@ -12,10 +12,13 @@ const MILESTONES = [
  {"id":"sixty","name":"Town craftsperson","metric":"repairs","target":60,"coins":300},
  {"id":"hundred","name":"A town transformed","metric":"repairs","target":100,"coins":500},
  {"id":"onefifty","name":"Beyond the neighborhood","metric":"repairs","target":150,"coins":600},
- {"id":"twohundred","name":"Every corner restored","metric":"repairs","target":200,"coins":1000},
+ {"id":"twohundred","name":"Seasoned restorer","metric":"repairs","target":200,"coins":1000},
+ {"id":"twofifty","name":"Across the waterfront","metric":"repairs","target":250,"coins":750},
+ {"id":"threehundred","name":"Grand restoration","metric":"repairs","target":300,"coins":1200},
  {"id":"stars30","name":"Thoughtful routes","metric":"stars","target":30,"coins":100},
  {"id":"stars150","name":"Master of the workshop","metric":"stars","target":150,"coins":300},
- {"id":"stars300","name":"Precision craftsperson","metric":"stars","target":300,"coins":500}
+ {"id":"stars300","name":"Precision craftsperson","metric":"stars","target":300,"coins":500},
+ {"id":"stars450","name":"Master of every colour","metric":"stars","target":450,"coins":750}
 ]
 var recovered := false
 func _ready() -> void:
@@ -76,14 +79,16 @@ func valid_save(value: Variant) -> bool:
    if record[field]<0 or record[field]!=int(record[field]): return false
   if record.stars>3: return false
  for id in value.boards:
+  if not str(id).is_valid_int() or int(id)<1 or int(id)>levels.size(): return false
+  var board_size=int(levels[int(id)-1].size)
   if not value.boards[id] is Dictionary: return false
   for cell in value.boards[id]:
    if not cell is String or cell.split(",").size()!=2: return false
    var xy=cell.split(",")
    if not xy[0].is_valid_int() or not xy[1].is_valid_int(): return false
-   if int(xy[0])<0 or int(xy[0])>5 or int(xy[1])<0 or int(xy[1])>5: return false
+   if int(xy[0])<0 or int(xy[0])>=board_size or int(xy[1])<0 or int(xy[1])>=board_size: return false
    var d=value.boards[id][cell]
-   if not (d is float or d is int) or d<0 or d>3: return false
+   if not (d is float or d is int) or d<0 or d>3 or d!=int(d): return false
  return true
 func save() -> void:
  var file = FileAccess.open(PATH+".tmp",FileAccess.WRITE)

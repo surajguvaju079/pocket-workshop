@@ -4,13 +4,21 @@ signal route_drawn(path: Array)
 signal path_changed(path: Array)
 signal gesture_started
 signal gesture_finished
+signal board_gesture(factor: float, center: Vector2, pan: Vector2)
 var path: Array[String] = []
 var tracking := false
 var suppress_tap := false
 var finger := -1
+var touches: Dictionary = {}
+var multi_touch := false
 var last_touch_ms := -1000
 func cell_at(point: Vector2) -> String:
+ var ancestor: Node=self
+ while ancestor is Control:
+  if ancestor.clip_contents and not ancestor.get_global_rect().has_point(point): return ""
+  ancestor=ancestor.get_parent()
  for child in get_children():
+  if not child is Control or not child.has_meta("cell"): continue
   if child.get_global_rect().has_point(point): return child.get_meta("cell","")
  return ""
 func begin(point: Vector2) -> void:
@@ -47,15 +55,44 @@ func _input(event: InputEvent) -> void:
  if not is_visible_in_tree(): return
  if event is InputEventScreenTouch:
   last_touch_ms=Time.get_ticks_msec()
-  if event.pressed and finger==-1:
-   finger=event.index; begin(event.position)
+  if event.pressed:
+   if cell_at(event.position).is_empty(): return
+   touches[event.index]=event.position
+   if touches.size()>1:
+    if not multi_touch:
+     multi_touch=true; tracking=false; path.clear(); suppress_tap=true
+     propagate_notification(Control.NOTIFICATION_SCROLL_BEGIN)
+     gesture_started.emit(); path_changed.emit([])
+    get_viewport().set_input_as_handled()
+   elif not multi_touch:
+    begin(event.position)
+    if tracking: finger=event.index
+  else:
+   touches.erase(event.index)
+   if multi_touch:
+    get_viewport().set_input_as_handled()
+    if touches.is_empty():
+     multi_touch=false; finger=-1; gesture_finished.emit(); call_deferred("clear_gesture")
+   elif event.index==finger:
+    if event.canceled: tracking=false; gesture_finished.emit(); call_deferred("clear_gesture")
+    else: finish()
+    finger=-1
+ elif event is InputEventScreenDrag:
+  if not touches.has(event.index): return
+  if multi_touch:
+   var ids=touches.keys()
+   if ids.size()>=2:
+    var first: Vector2=touches[ids[0]]; var second: Vector2=touches[ids[1]]
+    var old_center=(first+second)*0.5; var old_distance=first.distance_to(second)
+    touches[event.index]=event.position
+    first=touches[ids[0]]; second=touches[ids[1]]
+    var center=(first+second)*0.5
+    board_gesture.emit(first.distance_to(second)/maxf(1,old_distance),center,center-old_center)
+   else: touches[event.index]=event.position
+   get_viewport().set_input_as_handled()
   elif event.index==finger:
-   if event.canceled: tracking=false; gesture_finished.emit(); call_deferred("clear_gesture")
-   else: finish()
-   finger=-1
- elif event is InputEventScreenDrag and event.index==finger:
-  move(event.position)
-  if tracking: get_viewport().set_input_as_handled()
+   touches[event.index]=event.position; move(event.position)
+   if tracking: get_viewport().set_input_as_handled()
  elif Time.get_ticks_msec()-last_touch_ms>100:
   if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
    if event.pressed: begin(event.position)
@@ -64,4 +101,4 @@ func _input(event: InputEvent) -> void:
    move(event.position)
    get_viewport().set_input_as_handled()
 func _exit_tree() -> void:
- if tracking: gesture_finished.emit()
+ if tracking or multi_touch: gesture_finished.emit()

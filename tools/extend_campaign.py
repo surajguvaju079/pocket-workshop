@@ -12,19 +12,23 @@ CHAPTERS = [
     ('Bookbinders Alley', 'repairs', 'Weave two recipes through a shared workshop.', 'Reading bookcase'),
     ('Clocktower Square', 'calendar', 'Precise entrances and ordered checks reward careful thinking.', 'Pendulum clock'),
     ('Market Lane', 'town', 'Three materials, three benches. Keep every delivery separate.', 'Market bench'),
-    ('Glasshouse Gardens', 'flower', 'Master three intertwined recipes and restore the glasshouse.', 'Garden glasshouse'),
+    ('Glasshouse Gardens', 'flower', 'Grow to four and five colour pairs. Match A–E to a–e.', 'Garden glasshouse'),
 ]
 NAMES = ['First delivery', 'Turning point', 'Corner craft', 'Neat passage', 'Careful crossing',
          'Hidden bend', 'Workshop rhythm', 'Close quarters', 'Ordered steps', 'Halfway home',
          'Double back', 'Fine finish', 'Narrow passage', 'Quiet precision', 'The long way',
          'Final touches', 'Clever connection', 'Perfect timing', 'Master craft', 'Grand restoration']
 
-def extend_levels(original):
+def extend_levels(original, include_large=True):
     assert len(original) >= 100
     levels = copy.deepcopy(original[:100])
     rng = random.Random(20261205)
     for offset in range(100):
         chapter, rank = divmod(offset, 20)
+        if chapter == 4:
+            from multi_pair_campaign import make_stage
+            levels.append(make_stage(101+offset))
+            continue
         lanes = 1 if chapter == 0 else 2 if chapter < 3 else 3
         lengths = ([12 + rank // 3] if lanes == 1 else
                    [9 + rank // 6, 8 + rank // 7] if lanes == 2 else
@@ -50,6 +54,9 @@ def extend_levels(original):
         levels.append(level)
     assert levels[:100] == original[:100]
     assert len({json.dumps(l['fixed'], sort_keys=True) for l in levels}) == 200
+    if include_large:
+        from large_campaign import extend_large
+        levels = extend_large(levels)
     return levels
 
 def main():
@@ -60,8 +67,10 @@ def main():
     districts_path = ROOT/'data/districts.json'
     districts = json.loads(districts_path.read_text())[:5]
     districts += [dict(zip(('name', 'icon', 'description', 'project'), chapter)) for chapter in CHAPTERS]
+    from large_campaign import CHAPTERS as LARGE_CHAPTERS
+    districts += [dict(zip(('name', 'icon', 'description', 'project'), chapter)) for chapter in LARGE_CHAPTERS]
     districts_path.write_text(json.dumps(districts, indent=2)+'\n')
-    print('200 stages, 10 districts; the first 100 stages are unchanged.')
+    print('300 stages, 15 districts; the first 100 stages are unchanged.')
 
 if __name__ == '__main__':
     main()

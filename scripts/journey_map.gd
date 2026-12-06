@@ -6,6 +6,7 @@ signal gate_selected(area: int)
 const HEIGHT = 1740.0
 const GAP = 76.0
 var district := 0
+var district_count := 15
 var current := 1
 var completed: Array = []
 var records: Dictionary = {}
@@ -46,8 +47,8 @@ func _ready() -> void:
    star.custom_minimum_size=Vector2(13,13); star.expand_mode=TextureRect.EXPAND_IGNORE_SIZE; star.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED; star.mouse_filter=Control.MOUSE_FILTER_IGNORE
    stars.add_child(star)
   stars.visible=done; add_child(stars); star_strips.append(stars)
- gate=Button.new(); gate.text="Next area" if district<9 else "Your town · Journey complete"
- gate.icon=Icons.get_icon("lock" if district<9 else "town"); gate.expand_icon=true; gate.add_theme_constant_override("icon_max_width",18)
+ gate=Button.new(); gate.text="Next area" if district<district_count-1 else "Your town · Journey complete"
+ gate.icon=Icons.get_icon("lock" if district<district_count-1 else "town"); gate.expand_icon=true; gate.add_theme_constant_override("icon_max_width",18)
  gate.custom_minimum_size=Vector2(0,48); gate.mouse_filter=Control.MOUSE_FILTER_PASS
  gate.clip_text=true; gate.add_theme_font_size_override("font_size",14)
  gate.pressed.connect(func(): gate_selected.emit(district+1))
@@ -64,7 +65,7 @@ func _process(delta: float) -> void:
  if arrival_from<district*20+1 or reduced_motion or elapsed>=0.8: return
  elapsed+=delta; queue_redraw()
 func _draw() -> void:
- var background=StyleBoxFlat.new(); background.bg_color=Color(["dce7cc","e5e3cb","d2e5cf","eadbdc","d5e8df","e7dfce","deddd0","d6e3dd","e9dfce","d0e5db"][district]); background.set_corner_radius_all(26)
+ var background=StyleBoxFlat.new(); background.bg_color=Color(["dce7cc","e5e3cb","d2e5cf","eadbdc","d5e8df","e7dfce","deddd0","d6e3dd","e9dfce","d0e5db","cfe3df","e4e8c8","d0e1eb","eadfc9","d6e7d7"][district % 15]); background.set_corner_radius_all(26)
  draw_style_box(background,Rect2(Vector2.ZERO,size))
  # Gentle meadows connect the workshops, with bundled art used as real landmarks.
  for i in range(10):

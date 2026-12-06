@@ -1,6 +1,7 @@
 extends SceneTree
 const Puzzle=preload("res://scripts/puzzle.gd")
 const RepairView=preload("res://scripts/repair.gd")
+const Tracks=preload("res://scripts/route_tracks.gd")
 const Icons=preload("res://scripts/ui_icons.gd")
 class FakeAd extends RewardedAd:
  var listener: OnUserEarnedRewardListener
@@ -27,7 +28,7 @@ class FakeBanner extends AdView:
  func set_position(value: AdPosition) -> void: edge=value.value
  func destroy() -> void: pass
 func fixture(progress: Node) -> Dictionary:
- var data=progress.fresh(); data.tutorial_step=7; data.areas_unlocked=range(10); return data
+ var data=progress.fresh(); data.tutorial_step=7; data.areas_unlocked=range(15); return data
 var failures: Array=[]
 var checks := 0
 var save_snapshot: Dictionary = {}
@@ -59,6 +60,10 @@ func swipe(start: Vector2, delta: Vector2, finger: bool=false) -> void:
   var release=InputEventMouseButton.new(); release.button_index=MOUSE_BUTTON_LEFT; release.position=point
   Input.parse_input_event(release)
  await process_frame
+func erase_all(game) -> void:
+ if not game.erase: game.erase_button.pressed.emit()
+ for cell in game.board.keys(): game.edit_cell(cell)
+ if game.erase: game.erase_button.pressed.emit()
 func _initialize() -> void:
  call_deferred("run")
 func run() -> void:
@@ -71,6 +76,11 @@ func run() -> void:
  for level in progress.levels:
   var result=Puzzle.simulate(level,level.solution)
   check(result.ok,"Reference solution failed: %d %s"%[int(level.id),result.message])
+  var visible=level.duplicate(true); visible.erase("solution")
+  var track_view=Tracks.build_view(visible,level.solution)
+  for lane in range(result.trails.size()):
+   for cell in result.trails[lane]:
+    check(int(track_view.owners.get(cell,-1))==int(level.deliveries[lane].lane),"Track colour does not follow the visible material route")
   check(level.solution.size()==int(level.inventory),"Inventory mismatch")
   check(not Puzzle.simulate(level,{}).ok,"Empty board passed")
   var broken=level.solution.duplicate(); broken.erase(broken.keys()[0])
@@ -127,6 +137,18 @@ func run() -> void:
  var file=FileAccess.open(progress.PATH,FileAccess.WRITE); file.store_string("broken"); file.close()
  progress.load_save()
  check(progress.data.boards["1"]["1,1"]==1,"Backup recovery failed")
+ # Larger boards persist their outer cells; old boards retain their own bounds.
+ var large_save=fixture(progress)
+ large_save.boards={"201":{"6,6":2},"241":{"7,7":3},"300":{"7,6":1},"1":{"5,5":0}}
+ check(progress.valid_save(large_save),"New grid edges rejected by save validation")
+ progress.data=large_save; progress.save(); progress.load_save()
+ check(progress.data.boards.size()==large_save.boards.size(),"Larger-grid boards lost during reload")
+ for stage_id in large_save.boards:
+  for cell in large_save.boards[stage_id]:
+   check(progress.data.boards.get(stage_id,{}).has(cell) and int(progress.data.boards[stage_id][cell])==int(large_save.boards[stage_id][cell]),"Larger-grid placement lost during reload")
+ for invalid in [{"1":{"6,0":1}},{"201":{"7,0":1}},{"241":{"8,0":1}},{"301":{"0,0":1}},{"bad":{"0,0":1}},{"241":{"7,7":2.5}}]:
+  var bad_board=large_save.duplicate(true); bad_board.boards=invalid
+  check(not progress.valid_save(bad_board),"Save accepted out-of-bounds board: "+str(invalid))
  # Compatibility and accessibility defaults.
  var legacy=fixture(progress)
  legacy.erase("hidden_decorations"); legacy.erase("tutorial_step"); legacy.erase("areas_unlocked")
@@ -140,8 +162,8 @@ func run() -> void:
  progress.toggle_decoration("unowned")
  check(not "unowned" in progress.data.hidden_decorations,"Unowned decoration toggled")
  # Expansion mechanics, backward compatibility and optional progression.
- check(progress.levels.size()==200 and progress.districts.size()==10,"Campaign expansion count incorrect")
- for district in range(10): check(RepairView.build_parts(district).size()==20,"Project does not have 20 repairable components")
+ check(progress.levels.size()==300 and progress.districts.size()==15,"Campaign expansion count incorrect")
+ for district in range(15): check(RepairView.build_parts(district).size()==20,"Project does not have 20 repairable components")
  var guide=RepairView.new()
  guide.parts=RepairView.build_parts(0)
  for count in [0.0,1.0,12.0,19.8]:
@@ -179,19 +201,24 @@ func run() -> void:
  var old_hundred=fixture(progress); old_hundred.erase("tutorial_step"); old_hundred.erase("areas_unlocked"); old_hundred.completed=range(1,101); old_hundred.coins=9876; old_hundred.hint_credits=3
  progress.data=old_hundred; progress.save(); progress.load_save()
  check(progress.unlocked()==101 and progress.data.coins==9876 and progress.data.hint_credits==3 and int(progress.data.tutorial_step)==7,"100-stage save lost progress or did not unlock stage 101")
+ var old_twohundred=fixture(progress); old_twohundred.completed=range(1,201); old_twohundred.areas_unlocked=range(10); old_twohundred.coins=4567; old_twohundred.boards={"200":progress.levels[199].solution.duplicate()}
+ progress.data=old_twohundred; progress.save(); progress.load_save()
+ check(progress.valid_save(progress.data) and progress.unlocked()==200 and progress.next_stage()==201 and progress.area_ready(10),"Existing 200-stage save did not reach the new area gate")
+ check(progress.data.coins==4567 and progress.data.boards["200"]==old_twohundred.boards["200"],"Expansion lost an existing balance or saved route")
+ check(progress.unlock_area(10) and progress.unlocked()==201 and progress.data.coins==4267,"Existing player could not enter the expanded campaign")
  progress.data=fixture(progress)
  check(not progress.claim_milestone("first"),"Locked milestone paid coins")
  check(not progress.complete(100,false),"Locked repair granted completion")
- for id in range(1,201): check(progress.complete(id,false),"Expansion progression blocked at %d"%id)
- check(progress.unlocked()==200 and progress.data.coins==20000,"Full campaign rewards or final unlock incorrect")
- for district in range(10): check(progress.project_parts(district)==20,"Completed district did not finish its object")
+ for id in range(1,301): check(progress.complete(id,false),"Expansion progression blocked at %d"%id)
+ check(progress.unlocked()==300 and progress.data.coins==30000,"Full campaign rewards or final unlock incorrect")
+ for district in range(15): check(progress.project_parts(district)==20,"Completed district did not finish its object")
  check(progress.record_clear(100,1,0)==3,"Smooth unaided repair did not earn 3 stars")
  check(progress.record_clear(100,2,0)==2,"Unaided retry did not earn 2 stars")
  check(progress.record_clear(100,1,1)==1,"Hint-assisted repair did not earn 1 star")
  check(progress.data.records["100"].stars==3 and progress.star_count()==3,"Replay reduced personal best")
  check(progress.claim_milestone("first"),"Eligible milestone could not be claimed")
  check(not progress.claim_milestone("first"),"Milestone paid twice")
- check(progress.data.coins==20050,"Milestone reward amount wrong")
+ check(progress.data.coins==30050,"Milestone reward amount wrong")
  progress.save(); progress.load_save()
  check(progress.star_count()==3 and not progress.claim_milestone("first"),"Stars/claimed milestone did not persist")
  var malformed=progress.data.duplicate(true); malformed.records["100"].stars=4
@@ -221,13 +248,27 @@ func run() -> void:
  check(progress.unlock_area(1,true) and progress.area_stars(0)==30 and progress.data.coins==0,"Mastery route consumed stars or required coins")
  check(not progress.unlock_area(1,true),"Star gate was applied more than once")
  progress.data=progress.fresh()
- for id in range(1,201):
+ for id in range(1,301):
   if id>1 and (id-1)%20==0: check(progress.unlock_area(int((id-1)/20)),"Area gate blocked full campaign progression")
   check(progress.complete(id,false),"Campaign with gates failed at %d"%id)
- check(progress.data.coins==17300 and progress.unlocked()==200,"Nine gate payments or campaign reward total incorrect")
- check(not progress.unlock_area(10),"A gate beyond the final area charged coins")
+ check(progress.data.coins==25800 and progress.unlocked()==300,"Fourteen gate payments or campaign reward total incorrect")
+ check(not progress.unlock_area(15),"A gate beyond the final area charged coins")
  progress.data=fixture(progress)
- # UI exercise: instantiate every screen, edits, undo, hints, solution completion.
+ # New milestone rewards keep their thresholds and pay once across reloads.
+ progress.data=fixture(progress); progress.data.completed=range(1,250)
+ check(not progress.claim_milestone("twofifty"),"250-repair milestone paid early")
+ progress.data.completed.append(250)
+ check(progress.claim_milestone("twofifty") and not progress.claim_milestone("twofifty"),"250-repair reward failed or paid twice")
+ check(not progress.claim_milestone("threehundred"),"300-repair milestone paid early")
+ progress.data.completed=range(1,301)
+ check(progress.claim_milestone("threehundred"),"Final milestone did not unlock")
+ check(not progress.claim_milestone("stars450"),"450-star milestone paid early")
+ for id in range(1,151): progress.data.records[str(id)]={"stars":3,"clears":1}
+ check(progress.claim_milestone("stars450") and progress.data.coins==2700,"New milestone reward total incorrect")
+ progress.save(); progress.load_save()
+ check(not progress.claim_milestone("twofifty") and not progress.claim_milestone("threehundred") and not progress.claim_milestone("stars450"),"New milestones paid twice after reloading")
+ progress.data=fixture(progress)
+ # UI exercise: instantiate every screen, edits, hints, solution completion.
  progress.data.boards.clear()
  progress.data.settings.sound=false
  var game=load("res://scenes/main.tscn").instantiate(); root.add_child(game)
@@ -240,7 +281,7 @@ func run() -> void:
  root.size=Vector2i(360,800); root.content_scale_size=Vector2i(360,800)
  progress.data.completed=range(1,61); game.map_district=0; game.open_workshops()
  check(game.map_district==3,"Repairs navigation did not open the newly unlocked district")
- progress.data.completed=range(1,201); game.home()
+ progress.data.completed=range(1,301); game.home()
  check(game.content.get_children().any(func(child): return child is Button and child.text=="Revisit your workshops"),"Completed campaign still offers a nonexistent next repair")
  progress.data=fixture(progress); progress.data.settings.sound=false
  game.level_map(); game.shop()
@@ -309,8 +350,8 @@ func run() -> void:
  var release=InputEventMouseButton.new(); release.button_index=MOUSE_BUTTON_LEFT; release.pressed=false; release.position=game.cells[trace.back()].get_global_rect().get_center()
  Input.parse_input_event(release); await process_frame
  check(Puzzle.simulate(game.level,game.board).ok,"Drag-to-connect did not create the intended route")
- check(game.history.size()==1,"A drag did not form one Undo transaction")
- game.undo(); check(game.board.is_empty(),"Undo did not remove a complete stroke")
+ check(game.board.size()==3,"A drag did not create exactly its three track segments")
+ erase_all(game); check(game.board.is_empty() and not game.erase,"Erase did not remove the route and return to drawing")
  var touch=InputEventScreenTouch.new(); touch.index=0; touch.pressed=true; touch.position=game.cells["1,1"].get_global_rect().get_center()
  Input.parse_input_event(touch); await process_frame
  var drag=InputEventScreenDrag.new(); drag.index=0; drag.position=game.cells["2,1"].get_global_rect().get_center()
@@ -325,10 +366,10 @@ func run() -> void:
   Input.parse_input_event(drag); await process_frame
  var lift=InputEventScreenTouch.new(); lift.index=0; lift.position=drag.position
  Input.parse_input_event(lift); await process_frame
- check(Puzzle.simulate(game.level,game.board).ok and game.history.size()==1,"Touch stroke failed or also rotated a belt")
- game.undo()
+ check(Puzzle.simulate(game.level,game.board).ok and game.board.size()==3,"Touch stroke failed or also rotated a track")
+ erase_all(game)
  game.draw_route(["1,1","2,1","3,1","3,2","4,2"])
- check(game.board.is_empty() and game.history.is_empty(),"Over-budget drag partially edited the board")
+ check(game.board.is_empty(),"Over-budget drag partially edited the board")
  game.draw_route(["1,2","2,2","3,2"])
  check(game.board.is_empty() and game.status.text.contains("blocked"),"Blocked stroke was not rejected with an explanation")
  game.draw_route(["0,1","2,1","3,1"])
@@ -336,27 +377,54 @@ func run() -> void:
  game.board={"2,1":2}
  game.draw_route(["1,1","2,1"])
  check(int(game.board["2,1"])==2,"Joining an existing belt overwrote its exit")
- game.board.clear(); game.history.clear(); game.persist_board(); game.refresh_board()
+ game.board.clear(); game.persist_board(); game.refresh_board()
  game.edit_cell("0,1")
  check(game.status.text.contains("Fixed exit"),"Fixed source did not explain its exit")
  game.open_level(1)
- check(game.undo_button.disabled,"Undo initially enabled")
- game.tool_buttons[2].pressed.emit()
- check(game.direction==2 and not game.erase,"Direction tool selection failed")
- game.tool_buttons[4].pressed.emit()
- check(game.erase,"Erase selection failed")
- game.edit_cell("1,1")
- check(game.history.is_empty(),"Erasing an empty cell created an Undo step")
- game.erase=false; game.direction=1
+ var controls=[]
+ for child in game.dock.get_children():
+  for control in child.get_children():
+   if control is Button: controls.append(control.text)
+ check(controls.size()==4 and controls.has("Erase") and controls.has("Run"),"Play controls do not contain only Erase, Run and the two hint actions")
+ check(not controls.any(func(text): return text in ["Undo","Reset","Up","Right","Down","Left"]),"Removed controls are still visible")
+ game.erase_button.pressed.emit(); check(game.erase,"Erase did not toggle on")
+ game.edit_cell("1,1"); check(game.board.is_empty(),"Erasing an empty tile created a segment")
+ game.erase_button.pressed.emit(); check(not game.erase,"Erase did not toggle off")
  await process_frame
- game.edit_cell("1,1"); check(game.board.has("1,1"),"Tap did not place conveyor")
- game.undo(); check(game.board.is_empty(),"Undo failed")
- game.hint(); check(game.board.is_empty() and game.history.is_empty(),"First hint was granted without coins or an earned credit")
+ game.edit_cell("1,1"); check(game.board.has("1,1"),"Tap did not place a track")
+ game.edit_cell("1,1"); check(int(game.board["1,1"])==2,"Tap did not rotate a track without direction controls")
+ erase_all(game); check(game.board.is_empty(),"Erase did not remove a segment")
+ var before_preview=game.board.duplicate()
+ game.preview_route(["0,1","1,1","2,1"])
+ check(game.track_renderer.preview.size()==3 and game.board==before_preview,"Light track preview changed the saved board")
+ game.route_grid.gesture_finished.emit()
+ check(game.track_renderer.preview.is_empty(),"Cancelled/finished gesture left a track preview")
+ check(not game.status.text.begins_with("Release to build"),"Cancelled track preview left stale drawing instructions")
+ var fixed_preview=game.track_renderer.trace_parts(["0,1","0,2"],0,true)[0]
+ check(fixed_preview[-1].x>fixed_preview[0].x,"Drawing preview turned a fixed source outlet")
+ game.board=game.level.solution.duplicate(); game.refresh_board()
+ for cell in game.board: check(game.cells[cell].text.is_empty(),"Conveyor arrow text still covers a track")
+ var track_path=game.track_renderer.paths_for("1,1",[3],1)[0]
+ check(track_path[0].x<track_path[-1].x,"Track does not connect its entry to its outlet")
+ game.track_renderer.start_flow(["0,1","1,1","2,1"],0,2.0,false)
+ check(game.track_renderer.active_flow.progress==0.0,"Normal flow did not start at the material source")
+ game.track_renderer.active_flow.progress=1.5; game.track_renderer.finish_flow()
+ check(game.track_renderer.completed_flows.size()==1,"Completed dark flow was lost")
+ game.track_renderer.start_flow(["0,1","1,1"],0,2.0,true)
+ check(game.track_renderer.active_flow.progress==2.0 and game.track_renderer.flow_tween==null,"Reduced motion still animates track flow")
+ game.track_renderer.mark_error("2,1")
+ check(game.track_renderer.error_cell=="2,1","Run failure marker is missing")
+ game.board.clear(); game.refresh_board()
+ check(game.track_renderer.active_flow.is_empty() and game.track_renderer.completed_flows.is_empty() and game.track_renderer.error_cell.is_empty(),"Editing a route retained stale flow/error marks")
+ for lane in range(5):
+  var pale=Tracks.light(lane); var flow=Tracks.dark(lane)
+  check(flow.r+flow.g+flow.b<pale.r+pale.g+pale.b,"Flow is not darker than the drawn track")
+ game.hint(); check(game.board.is_empty(),"First hint was granted without coins or an earned credit")
  progress.data.coins=50
  game.hint(); check(game.board.size()==1 and progress.data.coins==0,"First hint did not cost 50 coins")
  var paid_board=game.board.duplicate()
  game.hint(); check(game.board==paid_board,"Second unpaid hint was granted")
- game.undo(); check(game.board.is_empty() and progress.data.coins==0,"Undo refunded a hint")
+ erase_all(game); check(game.board.is_empty() and progress.data.coins==0,"Erasing a paid hint refunded its cost")
  progress.data.hint_credits=1
  game.hint(); check(game.board.size()==1 and progress.data.hint_credits==0,"Ad-earned hint was not consumed exactly once")
  game.board=game.level.solution.duplicate(); progress.data.coins=50
@@ -371,6 +439,17 @@ func run() -> void:
  check(journey_action.size()==1,"Completed repair did not offer the journey map")
  journey_action[0].pressed.emit(); await process_frame; await process_frame; await process_frame
  check(game.screen=="map" and not game.journey_canvas.stage_nodes[2].disabled,"Continuing after a repair did not move to the next map node")
+ for stage_id in [41,181,191,200]:
+  game.open_level(stage_id); await process_frame; await process_frame
+  check(game.level.deliveries.size()==(2 if stage_id==41 else 4 if stage_id==181 else 5),"Colour-pair progression is incorrect")
+  for delivery in game.level.deliveries:
+   check(game.cells[delivery.start].text==Puzzle.source_label(int(delivery.lane)),"Source label is not uppercase")
+   for cell in game.level.fixed:
+    var tile=game.level.fixed[cell]
+    if tile.kind=="bench" and int(tile.lane)==int(delivery.lane): check(game.cells[cell].text==Puzzle.target_label(int(delivery.lane)),"Target label is not matching lowercase")
+ var colours={}
+ for lane in range(5): colours[Tracks.light(lane).to_html()]=true
+ check(colours.size()==5,"Material colours repeat before the fifth pair")
  game.open_level(4)
  await process_frame
  await process_frame
@@ -394,16 +473,100 @@ func run() -> void:
  Input.parse_input_event(marker_tap); await process_frame
  marker_tap.pressed=false; Input.parse_input_event(marker_tap); await process_frame
  check(game.status.text.contains("blue edge"),"Machine entrance marker swallowed the help tap")
+ var old_bottom=game.scroll.offset_bottom
+ game.scroll.offset_bottom=-500; await process_frame; await process_frame
+ var clipped_point=game.cells["5,5"].get_global_rect().get_center()
+ check(not game.scroll.get_global_rect().has_point(clipped_point) and game.route_grid.cell_at(clipped_point).is_empty(),"Hidden board cells still capture input under the play controls")
+ game.scroll.offset_bottom=old_bottom; await process_frame; await process_frame
  game.open_level(100)
  await process_frame
  await process_frame
  check(game.run_button.get_global_rect().end.y<=game.get_viewport_rect().size.y-20,"Advanced rules hid Run below the phone")
  # Top banner space and fixed controls on small phones, including three routes.
- for stage_id in [1,26,100,161,200]:
+ for stage_id in [1,26,100,161,200,201,240,241,300]:
   game.open_level(stage_id); game._banner_height(60)
   await process_frame; await process_frame
   check(game.run_button.get_global_rect().end.y<=780,"Top banner pushed Run off screen at %d"%stage_id)
   check(game.route_grid.get_global_rect().position.y>=80,"Board overlaps top banner")
+ # Fit 6/7/8-wide grids, hidden scroll tracks and pinned controls at phone sizes.
+ for dimensions in [Vector2i(320,740),Vector2i(360,800),Vector2i(432,900)]:
+  root.size=dimensions; root.content_scale_size=dimensions
+  for stage_id in [1,201,240,241,300]:
+   game.open_level(stage_id); game._banner_height(60)
+   await process_frame; await process_frame; await process_frame
+   var view_rect=game.board_view.get_global_rect(); var grid_rect=game.route_grid.get_global_rect()
+   check(game.cells.size()==int(game.level.size)*int(game.level.size) and game.route_grid.columns==int(game.level.size),"Grid cell count incorrect at stage %d"%stage_id)
+   check(grid_rect.size.x<=view_rect.size.x+1 and grid_rect.size.y<=view_rect.size.y+1,"Fitted grid exceeds its view at %d / %s"%[stage_id,dimensions])
+   check(grid_rect.position.x>=0 and grid_rect.end.x<=dimensions.x,"Larger board exceeds phone width")
+   check(game.hint_reward_button.get_global_rect().end.y<=dimensions.y-20,"Larger board hid hint/ad controls")
+   if int(game.level.size)>6:
+    await process_frame; await process_frame
+    var visible_board=game.route_grid.get_global_rect()
+    check(visible_board.position.y>=game.scroll.get_global_rect().position.y-1 and visible_board.end.y<=game.scroll.get_global_rect().end.y+1,"Larger board opens clipped on %s"%dimensions)
+    check(game.inventory_label.get_global_rect().position.y>=game.dock.get_global_rect().position.y,"Track budget is not pinned for larger puzzles")
+   check(game.board_view.horizontal_scroll_mode==ScrollContainer.SCROLL_MODE_SHOW_NEVER and game.board_view.vertical_scroll_mode==ScrollContainer.SCROLL_MODE_SHOW_NEVER,"Board shows scrollbars")
+ root.size=Vector2i(360,800); root.content_scale_size=Vector2i(360,800)
+ game.open_level(300); await process_frame; await process_frame; await process_frame
+ game.scroll.ensure_control_visible(game.board_view); await process_frame; await process_frame
+ var view_center=game.board_view.get_global_rect().get_center()
+ var original_board=game.board.duplicate(); var original_coins=progress.data.coins; var original_credits=progress.data.hint_credits
+ var finger_a=InputEventScreenTouch.new(); finger_a.index=0; finger_a.pressed=true; finger_a.position=view_center-Vector2(45,0)
+ var finger_b=InputEventScreenTouch.new(); finger_b.index=1; finger_b.pressed=true; finger_b.position=view_center+Vector2(45,0)
+ Input.parse_input_event(finger_a); await process_frame
+ var draft=InputEventScreenDrag.new(); draft.index=0; draft.position=finger_a.position-Vector2(40,0); draft.relative=Vector2(-40,0)
+ Input.parse_input_event(draft); await process_frame
+ Input.parse_input_event(finger_b); await process_frame
+ check(game.route_grid.multi_touch and not game.route_grid.tracking and game.track_renderer.preview.is_empty(),"Second finger failed to cancel drawing preview")
+ var enlarge=InputEventScreenDrag.new(); enlarge.index=1; enlarge.position=finger_b.position+Vector2(70,0); enlarge.relative=Vector2(70,0)
+ Input.parse_input_event(enlarge); await process_frame; await process_frame; await process_frame
+ check(game.board_view.zoom>1.3 and game.cells["0,0"].size.x>=48,"Pinch did not enlarge touch targets")
+ check(game.board_view.scroll_horizontal>0,"Pinch did not preserve the zoom focus")
+ var pan_before=game.board_view.scroll_horizontal
+ enlarge.position-=Vector2(20,0); enlarge.relative=Vector2(-20,0)
+ Input.parse_input_event(enlarge); await process_frame; await process_frame; await process_frame
+ check(game.board_view.scroll_horizontal!=pan_before,"Two-finger movement did not move the enlarged board")
+ finger_b.pressed=false; Input.parse_input_event(finger_b); await process_frame
+ draft.position+=Vector2(50,0); draft.relative=Vector2(50,0); Input.parse_input_event(draft); await process_frame
+ finger_a.pressed=false; Input.parse_input_event(finger_a); await process_frame; await process_frame
+ check(not game.route_grid.multi_touch and not game.route_grid.tracking and game.board==original_board,"Pinch or remaining finger accidentally edited the board")
+ check(progress.data.coins==original_coins and progress.data.hint_credits==original_credits,"Board gestures changed hint balances")
+ # Coordinates still map to the visible cells after zooming and panning.
+ var visible_pair: Array=[]
+ for cell in game.cells:
+  if game.level.fixed.has(cell): continue
+  var first_point=game.cells[cell].get_global_rect().get_center()
+  if game.route_grid.cell_at(first_point)!=cell: continue
+  for direction in [Vector2i.RIGHT,Vector2i.DOWN]:
+   var next=Puzzle.key(Puzzle.pos(cell)+direction)
+   if not game.cells.has(next) or game.level.fixed.has(next): continue
+   var second_point=game.cells[next].get_global_rect().get_center()
+   if game.route_grid.cell_at(second_point)==next: visible_pair=[cell,next]; break
+  if not visible_pair.is_empty(): break
+ check(visible_pair.size()==2,"No drawable neighboring cells remained in the enlarged view")
+ if visible_pair.size()==2:
+  var first_point=game.cells[visible_pair[0]].get_global_rect().get_center()
+  var second_point=game.cells[visible_pair[1]].get_global_rect().get_center()
+  await swipe(first_point,second_point-first_point,true)
+  check(game.board.has(visible_pair[0]) and game.board.has(visible_pair[1]),"Drawing after pinch placed tracks at the wrong coordinates")
+  game.erase_button.pressed.emit()
+  await swipe(first_point,second_point-first_point,true)
+  check(game.board==original_board and not game.erase,"Erasing after zoom left tracks or stayed in erase mode")
+ game.board_view.transform_board(0.01,view_center,Vector2.ZERO)
+ await process_frame; await process_frame; await process_frame
+ check(is_equal_approx(game.board_view.zoom,1.0) and game.board_view.scroll_horizontal==0 and game.board_view.scroll_vertical==0,"Zoom-out did not return to the fitted board")
+ # Stage 300 completion builds the pavilion and ends at the final journey gate.
+ progress.data.completed=range(1,301); game.completed_first=true; game.earned_stars=3
+ game.completion(); await process_frame
+ check(game.screen=="completion" and progress.project_parts(14)==20,"Final new project completion failed")
+ progress.data=fixture(progress); progress.data.completed=range(1,300); progress.data.settings.reduced_motion=true; progress.data.settings.sound=false
+ game.open_level(300); game.board=game.level.solution.duplicate(); game.refresh_board()
+ await game.run_puzzle()
+ check(game.screen=="completion" and progress.data.completed.size()==300 and progress.project_parts(14)==20,"Final 8×8 Run failed to complete the campaign")
+ game.map_district=9; game.level_map(); await process_frame
+ check(game.journey_canvas.gate.text=="Next area","Old final district still ends the journey")
+ game.map_district=14; game.level_map(); await process_frame
+ check(game.journey_canvas.gate.text.contains("Journey complete") and game.journey_canvas.stage_nodes.has(300),"New final area does not end at stage 300")
+ progress.data=fixture(progress); game.open_level(300); await process_frame; await process_frame
  game.route_grid.tracking=true
  var inset_before=game.margin.get_theme_constant("margin_top")
  game._banner_insets(90,0)
@@ -450,7 +613,18 @@ func run() -> void:
  game._banner_insets(0,0); await process_frame; await process_frame
  check(game.margin.get_theme_constant("margin_bottom")==20,"No-fill banner left empty bottom space")
  game.queue_free(); await process_frame
- # Fresh installation opens level 1 and guides real actions; restart resumes Undo.
+ # Leaving during a dark-flow animation must not complete or alter a later page.
+ progress.data=fixture(progress); progress.data.settings.sound=false
+ game=load("res://scenes/main.tscn").instantiate(); root.add_child(game)
+ game.open_level(1); game.board=game.level.solution.duplicate(); game.refresh_board()
+ game.run_button.pressed.emit()
+ var running_renderer=game.track_renderer
+ check(game.running and not running_renderer.active_flow.is_empty(),"Run did not start the dark track flow")
+ game.home(); await create_timer(0.8).timeout
+ check(game.screen=="home" and progress.data.completed.is_empty() and progress.data.coins==0,"Cancelled Run changed a later page or granted completion")
+ check(not is_instance_valid(running_renderer),"Leaving the puzzle kept its animation renderer alive")
+ game.queue_free(); await process_frame
+ # Fresh installation opens level 1 and guides real actions; restart resumes erasing.
  progress.data=progress.fresh(); progress.data.settings.sound=false; progress.data.settings.reduced_motion=true
  game=load("res://scenes/main.tscn").instantiate(); root.add_child(game); await process_frame
  check(game.screen=="puzzle" and int(game.level.id)==1 and int(progress.data.tutorial_step)==0,"First launch did not open guided level 1")
@@ -461,8 +635,11 @@ func run() -> void:
  game.edit_cell("1,1"); check(int(progress.data.tutorial_step)==3,"Training rotation did not advance")
  await process_frame; await process_frame
  check(game.coin_label.get_global_rect().end.x<=340,"Training update pushed the coin badge outside the phone")
- game.open_level(1); game.undo()
- check(int(progress.data.tutorial_step)==4 and int(game.board["1,1"])==1,"Resumed training could not Undo")
+ check(game.hint_reward_button.get_global_rect().end.y<=780,"Training update pushed hint/ad controls below the phone")
+ game.open_level(1); game.erase_button.pressed.emit(); game.edit_cell("1,1")
+ check(int(progress.data.tutorial_step)==4 and game.board.is_empty() and not game.erase,"Resumed training could not erase and return to drawing")
+ progress.training_step(3); game.open_level(1)
+ check(int(progress.data.tutorial_step)==4 and not game.erase,"Restart between erase and guide-save left training stuck")
  game.draw_route(["0,1","1,1","2,1","3,1","4,1"])
  check(int(progress.data.tutorial_step)==5,"Training drag did not advance")
  await game.run_puzzle()

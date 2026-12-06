@@ -1,11 +1,11 @@
-# Pocket Workshop 0.4.0 — closed-test handoff
+# Pocket Workshop 0.7.0 source — device acceptance
 
 Status: this is the device acceptance checklist. The current owner-requested release build uses live ad IDs and real ShipThis signing, with automatic publication disabled. Device validation remains pending.
 
 ## Build configuration
 
 - Package: `com.pocketworkshop.game` — owner must confirm ownership before first upload.
-- Version: `0.4.0`, version code `4`. Increase the code if Play already has code 4 or greater.
+- Current source: `0.7.0`, version code `7`, not yet built. The last cloud AAB is `0.6.0 / code 6`; see [the build record](RELEASE-0.6.0.md). Confirm the next ShipThis version/code before creating another AAB.
 - Godot 4.5, Android API 36, arm64, signed AAB export.
 - Owner-supplied live app/unit IDs for rewarded, adaptive banner and interstitial formats; diagnostics disabled.
 - Firebase editor/export plugin disabled; bridge source retained but excluded from export.
@@ -43,7 +43,7 @@ Record device, Android version, build, result, and evidence for each:
 - `build/*-432x900.png` and `build/*-360x800.png`: actual screen captures; choose gameplay/town/completion for the listing after review.
 - Store text and recruitment draft: LAUNCH.md. Published privacy-policy details: PRIVACY-DRAFT.md.
 
-Release notes: 200 unique-solution stages in ten districts, including three-material routes. A saved first-run walkthrough teaches real moves and paid/ad-earned hints. Fixed play controls, a top gameplay banner, an optional rewarded interstitial bonus, ten shared projects, a project gallery and new milestones complete this update.
+Release notes: 300 unique-solution stages in fifteen districts, up to five colour pairs and 7×7/8×8 boards with pinch zoom. A saved first-run walkthrough teaches real moves and paid/ad-earned hints. Fixed play controls, a top gameplay banner, an optional rewarded interstitial bonus, fifteen shared projects, a project gallery and new milestones complete this update.
 
 ## Current blockers
 
@@ -60,3 +60,11 @@ New saves open regions after each 20-repair project using 300 coins or 30 master
 ### Bottom banners across the journey
 
 Using an enrolled Android test device, confirm the same banner unit appears at the bottom of the road map, town, shop, Projects, area gates, completion, milestones and settings from a new save. Gameplay retains the top banner. Check measured safe-area spacing, active-node visibility during banner loading/resizing, collection-end scrolling, full-screen ad hiding/restoration, and no-fill collapse. Native delivery is not simulated by desktop layout captures.
+
+### 0.7.0 track presentation
+
+Verify pale green/red/yellow tracks during drawing and a darker flow during Run. Source/bench numbers, checkpoint labels, fixed outlet sockets and blue entrances must stay clear. Try corners, reversed pieces, Undo, erase, hints, gesture cancellation and leaving during Run. Reduced motion must fill without a moving bead. Existing saved boards should render immediately under the same puzzle rules. The 0.6.0 AAB in ShipThis predates these visuals.
+
+### Letter pairs and simpler editing
+
+Check A/a–E/e matching in five distinct colours. Four-pair stages start at 181 and five-pair stages at 191; previous 180 layouts stay intact. Verify only Erase, Run, Hint and +1 hint ad remain in the play controls, and the guide teaches Erase instead of Undo. Confirm a saved mid-guide board resumes, and last-segment erasing returns to drawing. Both recipe columns and the complete hint/ad row must fit on a small phone.

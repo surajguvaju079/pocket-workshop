@@ -1,6 +1,6 @@
 {
   "method": "Exhaustive disjoint-route enumeration, capped at two; any search limit fails validation.",
-  "stages": 200,
+  "stages": 300,
   "results": [
     {
       "stage": 1,
@@ -1626,181 +1626,1081 @@
       "stage": 181,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 31,
-      "checkpoints": 6,
-      "machine_entrances": 3,
-      "visible_rules_sha256": "1bc7148ff382fc886d90e6cb8b5d2c9413a1ed135e4b981037b4bedba7671f68"
+      "search_nodes": 152,
+      "checkpoints": 1,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "2e5a4c877a4c3ef6f7e5d40a444d40e03226f10c589b690ad0eb0cbc491fea31"
     },
     {
       "stage": 182,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 34,
-      "checkpoints": 7,
-      "machine_entrances": 3,
-      "visible_rules_sha256": "f8aad6ef41053bed9f99a615670272af42cbf0e6c7621f604a82489142c4ee0f"
+      "search_nodes": 36,
+      "checkpoints": 5,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "c7580449739d6a24db80cb509ad5a53971d74fc2c0d0c9da04a34007691bf776"
     },
     {
       "stage": 183,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 29,
-      "checkpoints": 7,
-      "machine_entrances": 3,
-      "visible_rules_sha256": "f34b78bf377f625f5bbda03a601a27fe835b14bc91e3b4c24bbccb11eba77361"
+      "search_nodes": 35,
+      "checkpoints": 0,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "f8356da96e2c43d969652de96580ee118e1b36911ec4e74b3a6f043ab1483436"
     },
     {
       "stage": 184,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 29,
-      "checkpoints": 6,
-      "machine_entrances": 3,
-      "visible_rules_sha256": "c88bc1c51349709e0c6a7b7cc0c809506b5233970fffd70198ee289772d95a05"
+      "search_nodes": 35,
+      "checkpoints": 4,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "73c96b14fe4011eb657b9f4e2e18d2edd1dcf32497094f6c5ea0db39e07b4b90"
     },
     {
       "stage": 185,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 29,
-      "checkpoints": 6,
-      "machine_entrances": 3,
-      "visible_rules_sha256": "8f554a92a138b617ce9cf43072a4a45a8365c99fc6fa1eca12d7a6eb243506fb"
+      "search_nodes": 31,
+      "checkpoints": 4,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "34f80ec87861d490bd0cdd94c2f8c766955117a09e8c30bcb520014c53f4577e"
     },
     {
       "stage": 186,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 26,
-      "checkpoints": 6,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "e98fc53db26b968dd1fb5c97fa9f1142a85cf8def0a4ba71739632eb97f09bbd"
+      "search_nodes": 33,
+      "checkpoints": 3,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "efb2f60a88bc40799da209d2c7a779dc3da50fc3f82f767c4e8fbcc240a1e13b"
     },
     {
       "stage": 187,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 27,
-      "checkpoints": 6,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "8a4752f9d6a216e23c244f8e31bedbc7474ae063ae3b3debbdfcab477911bc99"
+      "search_nodes": 50,
+      "checkpoints": 3,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "2e829f0a0b1d6f739e6a098aa0cb00aa242f1551a366640646087c635eb117d2"
     },
     {
       "stage": 188,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 28,
-      "checkpoints": 7,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "b3c27ced340b4b899f8e132dafca401d9d637ee111e4bb6c0fae69b8c802dc35"
+      "search_nodes": 40,
+      "checkpoints": 1,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "c3aa630e41c406fee71122f1cda309606d082410f67bffa5853a5b273dfab149"
     },
     {
       "stage": 189,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 28,
-      "checkpoints": 6,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "552a9e8ace811dfadebb86a9e40b7f8e004efd46effde21615bc7ceeadc7143f"
+      "search_nodes": 37,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "9a8ce0b12fc33a6a7cbf12cf8af8613d87675e2a93c688c1764df7a93c3e395b"
     },
     {
       "stage": 190,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 27,
-      "checkpoints": 6,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "7f5325f7acb00c2dbb5774653b187a2d1094461dbf1a5a3aca4d17c9638ead75"
+      "search_nodes": 95,
+      "checkpoints": 3,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "b1be9c97029cc5461ecce46d2792e6f19b9d1064efe67a78d948e9e0d8835042"
     },
     {
       "stage": 191,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 26,
-      "checkpoints": 4,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "2dfb8eaac12e39ea15d21cb2649f35ad59aefb2330a354aca1f74595263e288b"
+      "search_nodes": 234,
+      "checkpoints": 0,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "e21f7eaa9b7446170d7d65709a836334c898e3cdfac0cca4e39c75cf3decfc24"
     },
     {
       "stage": 192,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 32,
-      "checkpoints": 4,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "cf9b7e706682554a36a51501e9f28291e5377a93faf10eb85e5977957d6da133"
+      "search_nodes": 37,
+      "checkpoints": 1,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "6c1db64afe89f5b9ae8cb4996eaad36b64f2809039fad7f92248910726db03f1"
     },
     {
       "stage": 193,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 32,
-      "checkpoints": 4,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "03448aa9b575f2d42463564e248ce3242189aed4bf055b5176572592aa8b4a67"
+      "search_nodes": 40,
+      "checkpoints": 6,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "de1edb4156f5d5d41da60af7fc2819750313dd2138a208be676edd56fa5c9edf"
     },
     {
       "stage": 194,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 32,
-      "checkpoints": 5,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "b977fd3294ff074b8ad1dbc888483c9de868f3389342ce81084e70c909e17e1f"
+      "search_nodes": 34,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "26e4122157f58e464a33897e7887701c10c72a76204ea5479020d87e4b9e96ca"
     },
     {
       "stage": 195,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 28,
-      "checkpoints": 4,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "5345e28a9b4e7d3f145c5ca69d9ecfab02a4c081b9f5038d777694f41f645aa5"
+      "search_nodes": 32,
+      "checkpoints": 1,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "13b62f225075757a655b2a286f6f9a32cb2ab92b3947a441a49c9b7d6e168306"
     },
     {
       "stage": 196,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 30,
-      "checkpoints": 4,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "9a3be0fd4c22e6cb2316980bf0cd39b94f0f1fba63a634597ad405e61421c2f4"
+      "search_nodes": 38,
+      "checkpoints": 3,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "6983d0b1cc739477fc24e62c56386e91f015e83fd9e9c6d069f382a114a2ae30"
     },
     {
       "stage": 197,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 28,
-      "checkpoints": 4,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "39f7018533725b353b5d022ed1f65ed6df77486cfc4fdffc9fcb323bc36a3574"
+      "search_nodes": 36,
+      "checkpoints": 1,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "e31f324c4a552fcd81478a01c9549538b4546829528a94d826f1c6cc0f929465"
     },
     {
       "stage": 198,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 31,
-      "checkpoints": 4,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "0341e0965e1d05635ce1eb37dd1151e54f34f95054db6c5638d5087b82079fa7"
+      "search_nodes": 37,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "779d76104d666b50c8625d02bccaec4186d2df4f53704322290a4612b96bceae"
     },
     {
       "stage": 199,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 32,
-      "checkpoints": 4,
-      "machine_entrances": 8,
-      "visible_rules_sha256": "0ab4626c8f22a4585fbb4d27d0888e4a9b57d2af707d433c66348d11c8532045"
+      "search_nodes": 79,
+      "checkpoints": 0,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "95beba13c612aa3dc0305330b557d8c6aed6373ebf9b00546a60364cb7250a5e"
     },
     {
       "stage": 200,
       "solutions": 1,
       "exhaustive": true,
-      "search_nodes": 28,
+      "search_nodes": 63,
+      "checkpoints": 1,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "11f92f67732eb38766ecbe7480ef656403adce3fdafad0d82cbea70370f1fc0e"
+    },
+    {
+      "stage": 201,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 105,
+      "checkpoints": 2,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "2a38057a2e94613c1667bba2fd294fa5eb143ca5979ef05a152ae90e4dfcde45"
+    },
+    {
+      "stage": 202,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 94,
+      "checkpoints": 1,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "d715aba96d8a0fe69d400fb5c252e9821c63efee376c5e002d5b050a419a6b28"
+    },
+    {
+      "stage": 203,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 49,
+      "checkpoints": 9,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "a24089c24c49ac91fc0d1ec4c65ce8af666d781cbc4927bcc58863ff5b1e90b6"
+    },
+    {
+      "stage": 204,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 180,
+      "checkpoints": 2,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "4516da9cdc8979e3826625b28673b55538962ed10d24300bd4e923f99264a249"
+    },
+    {
+      "stage": 205,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 122,
+      "checkpoints": 1,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "7ade23732fd539201752d90243f713a68a61152ba78482899a6c349f557ea57f"
+    },
+    {
+      "stage": 206,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 78,
+      "checkpoints": 0,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "aca5ec03c4963821c010188971186af536b16f1377953cc1e9f2162af07b0971"
+    },
+    {
+      "stage": 207,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 42,
+      "checkpoints": 2,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "07a207a435d052abc14936cf614083f914f398a8b3c3ffd920a749fe7f3f1199"
+    },
+    {
+      "stage": 208,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 44,
+      "checkpoints": 0,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "bdee6c1e30a48bc619b0c6d6843020cf0a599949c2071c03f3d8c92cc36c243b"
+    },
+    {
+      "stage": 209,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 76,
+      "checkpoints": 2,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "047c71d1d253b868bbee34dc6cb31fae4a54db4fbf87f2d59185ab3696f8f28c"
+    },
+    {
+      "stage": 210,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 268,
+      "checkpoints": 0,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "d7c13e557e57fa9f08b457008ceea7eda9f6022a5c4d656ae9b8f17e8c617573"
+    },
+    {
+      "stage": 211,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 106,
+      "checkpoints": 1,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "d21d3c7ab2d7ecf44aa12bc41ac337b2c261bda769902c14f3635b10da4f5908"
+    },
+    {
+      "stage": 212,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 119,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "118a3d64ed7278efb5ed43950c4713de876de62ab1f8b4c0775ad4da006fb802"
+    },
+    {
+      "stage": 213,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 58,
+      "checkpoints": 2,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "5e0797dd08f5f73636f6f024c3b5dd5ed1b76ba61977f064fb16c219ed00ad4e"
+    },
+    {
+      "stage": 214,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 289,
+      "checkpoints": 1,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "91bc710677ebed22e984c36742936e855b2b80e9fc31c6128c6d527371ef79d8"
+    },
+    {
+      "stage": 215,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 47,
+      "checkpoints": 4,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "8df6eb7bf7c14124ce9086d66a67008c53cadd03b4f5efa90c4a3e800238cdd0"
+    },
+    {
+      "stage": 216,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 96,
+      "checkpoints": 3,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "3f08fe6cd1e863453c5d0b0692e70ee5d6f0156ac04b1e6cf55e9b8258226360"
+    },
+    {
+      "stage": 217,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 62,
+      "checkpoints": 1,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "af605755cd4d469f4e8d88cc0869808d29349d8564309f2dd408f7a626008a2c"
+    },
+    {
+      "stage": 218,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 123,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "a1813dabdf1e8e8e247651cef28d865bd6477b4385b99df768b27a5c2b03118c"
+    },
+    {
+      "stage": 219,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 46,
+      "checkpoints": 4,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "6a41389343bf5b3044bffc3e1741f68b17a5936ce4fbf1db792e8826c03e70b8"
+    },
+    {
+      "stage": 220,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 159,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "9d1efbfb71e1e535a24d6e9bdb1a13ab4a7318e7ca67912161d9eff83811ef43"
+    },
+    {
+      "stage": 221,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 48,
+      "checkpoints": 4,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "cf97c9d8c199ba0c83e4bacf08119126d6a31c9938cf776c19719ec68a5b98bf"
+    },
+    {
+      "stage": 222,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 48,
+      "checkpoints": 4,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "ca176835a29f394e438d87ab71b7d1bcf07bcd9291c019b19b522641ca3ffe9d"
+    },
+    {
+      "stage": 223,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 49,
+      "checkpoints": 4,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "f01ecc8eeda46fdc839ec3174fae278c0195dc555cc546b63cc1df9ee08b307a"
+    },
+    {
+      "stage": 224,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 316,
+      "checkpoints": 0,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "2611548b3e0f7fb4040927c1c22b3c4566878e2978e93cf69a2c72402a228a24"
+    },
+    {
+      "stage": 225,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 105,
+      "checkpoints": 5,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "71109ac4c8e5c6f9e7eff83f9d119ddb3ce42cc48399d1e06f4cb41eed078f29"
+    },
+    {
+      "stage": 226,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 731,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "f42c5f018383bb13991ef72b06a113ce1a7bb4fb4e8ed15b7992bcf27291f47a"
+    },
+    {
+      "stage": 227,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 296,
+      "checkpoints": 3,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "87ce377cb82497f170c8ace9ab6a8d3856d6fb68b8495f8d149350f7a459570b"
+    },
+    {
+      "stage": 228,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 430,
+      "checkpoints": 3,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "e828ff7a0c7234143342a100973fcc54531ee5a9578d5e8ebe84e3142900fc3b"
+    },
+    {
+      "stage": 229,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 57,
+      "checkpoints": 2,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "e4501a0f5c91ab4812a0480a4b69fdccaa4972043cc845e458a5108c76b4dbb5"
+    },
+    {
+      "stage": 230,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 371,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "0a1c6c567ec5ee5c7fccb15996e561a9d28b9291bb908df4a0fa489153f04f2b"
+    },
+    {
+      "stage": 231,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 75,
+      "checkpoints": 3,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "4a9d085250947a6894f4879ada01cc392c28f8e5ebc975c9171bb82578afd485"
+    },
+    {
+      "stage": 232,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 234,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "be2a2a81e7812d5d2b11f8a600bcd9c633be81bb75ed4f44ed336152503c290e"
+    },
+    {
+      "stage": 233,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 72,
+      "checkpoints": 1,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "df384e6fa4418ae11003bd778d77aff7360b42f3a15cd5ab2f4448bfb2bf3eac"
+    },
+    {
+      "stage": 234,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 244,
+      "checkpoints": 0,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "ba86150ef4333d1775849640ce5a0c06198ec9440e367303c2504d4d098a1d34"
+    },
+    {
+      "stage": 235,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 133,
+      "checkpoints": 2,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "56c10cbe3c9816c4ccb746af8d146ee53dee1604fde14cc00a42abde0390e949"
+    },
+    {
+      "stage": 236,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 56,
+      "checkpoints": 1,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "a956393469611f48c8c26ee1dfa9f180c740da1137f62ffa7cbb78a4374b3f9f"
+    },
+    {
+      "stage": 237,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 102,
+      "checkpoints": 2,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "dc0a1e3af351c901de8fb81def8f9b12d7f3f0d9746bf217dce6eea2993a841c"
+    },
+    {
+      "stage": 238,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 346,
+      "checkpoints": 1,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "1478db4b8410095a00afb9fa3c9875c31aba19b1e2beee8f274b6a8817f09f3b"
+    },
+    {
+      "stage": 239,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 60,
+      "checkpoints": 3,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "62a5c1b0488586a078b1de1dd2cfd92eb9880859b8eaac8fbcdcef30930764a5"
+    },
+    {
+      "stage": 240,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 59,
+      "checkpoints": 5,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "a57c328429aa8d6bb1cf561b006c1676e6415256c0be74dc0a2abd9adc23920c"
+    },
+    {
+      "stage": 241,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 312,
+      "checkpoints": 7,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "731a40396d6b8710155f57cbaa4e5a3d82f192ccb913566bb5cc2d4bb8517ad5"
+    },
+    {
+      "stage": 242,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 180,
+      "checkpoints": 3,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "a4e667abc422591fa5fe4f192e3d0fe33ab7e056b55a39aafeda29bf78df0aa7"
+    },
+    {
+      "stage": 243,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 326,
+      "checkpoints": 4,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "7217f928edb9d3c4c211461edb2730b1c732b1db999246679d605fb716685793"
+    },
+    {
+      "stage": 244,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 1470,
+      "checkpoints": 2,
+      "machine_entrances": 0,
+      "visible_rules_sha256": "f635660d15cd5b90c41112db8b6d2f75f63e109c1b390187d68e33cd354fb568"
+    },
+    {
+      "stage": 245,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 312,
+      "checkpoints": 3,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "ea6f0334acf8684449a9db8022ccf77fd8218778cb59564ea26bb5f565b5bd63"
+    },
+    {
+      "stage": 246,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 85,
+      "checkpoints": 2,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "1d766a12f4bca84eaa1d8cabec1da6e08a02351cd8ff58ab36eaa2b520996ef3"
+    },
+    {
+      "stage": 247,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 65,
+      "checkpoints": 4,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "18ee1720c50719050e867a4315e83881c5730e1b67fd3b289b2b333796af701c"
+    },
+    {
+      "stage": 248,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 138,
+      "checkpoints": 3,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "c0e4361087f91de09255e777340b3185c038129fd0a8ac46dbd8ebfab603c685"
+    },
+    {
+      "stage": 249,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 209,
+      "checkpoints": 2,
+      "machine_entrances": 3,
+      "visible_rules_sha256": "adec0c7e0ccb9fdcaf8ea9d79f45809375f0e683837048f37c345590fd0c2ece"
+    },
+    {
+      "stage": 250,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 1784,
+      "checkpoints": 1,
+      "machine_entrances": 2,
+      "visible_rules_sha256": "a53dcd83af4cef37579c59b30b35e1e2f3e991226c1e52298b75ba7754bdbb0c"
+    },
+    {
+      "stage": 251,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 147,
+      "checkpoints": 2,
+      "machine_entrances": 6,
+      "visible_rules_sha256": "deaf8f1b69c74184232569386a13e463e713f7aad4d1acc32c6c8985447e193a"
+    },
+    {
+      "stage": 252,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 57,
+      "checkpoints": 1,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "d97d372c46c6f1b9219b50681407c0fbc2e2bf3bbf49825d9373af91f433d6d2"
+    },
+    {
+      "stage": 253,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 142,
+      "checkpoints": 2,
+      "machine_entrances": 6,
+      "visible_rules_sha256": "8d786b5bb8d9b5ea189e0d8ec1b8de2e52ce3a957fd24770bb9e72af6a94b26b"
+    },
+    {
+      "stage": 254,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 106,
+      "checkpoints": 0,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "478d4fcd0b6017844314c1fdbd1b5447d4f5fce5e8135e09c480f6eec0e2bcfb"
+    },
+    {
+      "stage": 255,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 1179,
+      "checkpoints": 0,
+      "machine_entrances": 6,
+      "visible_rules_sha256": "d12ede741b161897d0ba9b99dada94f4090692c1370983a327897621a3cb2330"
+    },
+    {
+      "stage": 256,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 108,
+      "checkpoints": 0,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "ad73dd5bdb8fe8da8b2480e32d5241309e621edaf62e813a1a75dc7cf2ea8117"
+    },
+    {
+      "stage": 257,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 164,
+      "checkpoints": 4,
+      "machine_entrances": 6,
+      "visible_rules_sha256": "c8a61e82706741cbdfdcf6e22c970db6b3471635f89d57ccb5774fc44b6ec4bf"
+    },
+    {
+      "stage": 258,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 163,
+      "checkpoints": 1,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "1aa02c13ef9d005ff99ccd55829744798f73c9e22092a5e314bb225a1b41af40"
+    },
+    {
+      "stage": 259,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 627,
+      "checkpoints": 0,
+      "machine_entrances": 6,
+      "visible_rules_sha256": "fc5a5840c1826c606908bca36aa36adf8248d7b0ee4c5a4848601f891789853a"
+    },
+    {
+      "stage": 260,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 142,
+      "checkpoints": 0,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "e00768aa59d6ae04a920181612049a2c26336d9f61bebc346419946859d116d4"
+    },
+    {
+      "stage": 261,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 68,
+      "checkpoints": 2,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "1391a9f499fdfe282fd04c305d7c9d177a9508fc92031ac1721aee843501f186"
+    },
+    {
+      "stage": 262,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 606,
+      "checkpoints": 1,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "c07275d6c52b0f215cfa41cbee6c2c1419597dc786c56f47810807c27758873b"
+    },
+    {
+      "stage": 263,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 276,
+      "checkpoints": 1,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "2398efbecce8f5820d9e7a86d42765dd0f74bfb848f0327e78efae4e1bfdec4c"
+    },
+    {
+      "stage": 264,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 367,
+      "checkpoints": 1,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "7d82468d7cfaf2cd30f72d0d441ec5d61910441d2cebb3dce10faa589e7ff8b3"
+    },
+    {
+      "stage": 265,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 65,
+      "checkpoints": 6,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "69da63b7676bc85ae873ddd26592676b69bd1e4b968516b980194daca7b6afff"
+    },
+    {
+      "stage": 266,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 111,
+      "checkpoints": 1,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "a6b1b59e00cc909f808255810f0cc9c7c4fd7d99e174a634bb0ecad189095525"
+    },
+    {
+      "stage": 267,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 1957,
+      "checkpoints": 3,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "34e58fd3f9bd7dae9491c71aa6b267690c50826efa98d8b0d3be614c5a051203"
+    },
+    {
+      "stage": 268,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 159,
+      "checkpoints": 5,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "568feffef070e11bcf5626e1eb259c53b147a811c7d3693fcd28ec87fe0cf1f5"
+    },
+    {
+      "stage": 269,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 259,
+      "checkpoints": 2,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "5bd7ca71a481035f516a04f75d99e23a4b5d3d736c2c61d836b4b53362635b74"
+    },
+    {
+      "stage": 270,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 64,
+      "checkpoints": 4,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "7f8f5d42a6bd49505e799fab9c493a679857f3e04fbed41f2e2fce8782077b62"
+    },
+    {
+      "stage": 271,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 112,
+      "checkpoints": 1,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "ef046518ad02e6cd1b5769cf88b12e430604583e6e11cedc44b8bb31b6c292d1"
+    },
+    {
+      "stage": 272,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 67,
+      "checkpoints": 2,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "d0a20902dd2e96dcab1171efbf3e61f208d7bd3d8919ff321bdeffcf9b2bd166"
+    },
+    {
+      "stage": 273,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 128,
+      "checkpoints": 0,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "dc9db27ea95ef50773cf3891a5f9ef05c791ab74e7f8535e854c2769260fa5bf"
+    },
+    {
+      "stage": 274,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 67,
+      "checkpoints": 2,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "5143486c7a4b0440b7d2c8b22d9a4f8607856d3969760c9095c5b4420bacd7da"
+    },
+    {
+      "stage": 275,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 55,
+      "checkpoints": 29,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "808a25fd98366bf725a0a5bc86aacbfbb7f4b38bb4f34241d31b279cf50a38f1"
+    },
+    {
+      "stage": 276,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 134,
+      "checkpoints": 0,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "90c78f1e6c5a1a183d407c81b874c1ace3942925d197b8c195a269b3f9df9970"
+    },
+    {
+      "stage": 277,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 66,
       "checkpoints": 4,
       "machine_entrances": 8,
-      "visible_rules_sha256": "e6db31e4cbeeb1c0b8c03325d0526fb53d9a3712e3bd78f9c9d8e81a30060857"
+      "visible_rules_sha256": "08000fde2b49fdfe15f0bc0127354a0c58967c9fbe67003972b40fc6e5cea26a"
+    },
+    {
+      "stage": 278,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 64,
+      "checkpoints": 2,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "9f47f0176fa5c74a2887ef448e4ef5f1a885c456b98c646a9d684d829b46bde8"
+    },
+    {
+      "stage": 279,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 194,
+      "checkpoints": 1,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "13bb13f0020d83e4460f40f1c38a7f24503dfedf62734090fcf21ec6df3673e7"
+    },
+    {
+      "stage": 280,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 67,
+      "checkpoints": 4,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "6733963155632b24244cf4462e8f6d2cfb6b14b8a2cfbc8948778223e1154703"
+    },
+    {
+      "stage": 281,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 73,
+      "checkpoints": 6,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "2715fdf23ef8a332d93101cab69888c502a9e8093b4b348c7aeaebeb00ad1b1c"
+    },
+    {
+      "stage": 282,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 68,
+      "checkpoints": 7,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "c176c8a3c2274b3362ebe1112bfe11ae62a81436dad19c76d5a1def85a399af0"
+    },
+    {
+      "stage": 283,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 149,
+      "checkpoints": 2,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "c7a3f337d7c671264968e44320728afd2e0fd401784e61a44ed27e0528729e16"
+    },
+    {
+      "stage": 284,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 72,
+      "checkpoints": 4,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "7b4a6b2b1fa8e71619669a0e80f7fae59b174e7f1656ed7ea96c61933e19276b"
+    },
+    {
+      "stage": 285,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 89,
+      "checkpoints": 3,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "cd497a647de370d8da148df0039110769fd023ffc42af285222c8e30698d5628"
+    },
+    {
+      "stage": 286,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 256,
+      "checkpoints": 4,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "753918a36298a80d37786cb9bd0df3d96b8c65fe505589660f2e38b9145a6d91"
+    },
+    {
+      "stage": 287,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 77,
+      "checkpoints": 5,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "cc3aa1d2845e90f1e24bcdec125186fca5b559774dd3eab60e75a41589c21e87"
+    },
+    {
+      "stage": 288,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 971,
+      "checkpoints": 0,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "2cffe849debd6bbca084a97f68d249ca952c6eeb661c99aff45a2d3e4e303fc0"
+    },
+    {
+      "stage": 289,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 139,
+      "checkpoints": 10,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "ee2413cb13d74ccadcf992acefe51261bdb5d88ee57bdb7447f5e42a05c60983"
+    },
+    {
+      "stage": 290,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 66,
+      "checkpoints": 2,
+      "machine_entrances": 5,
+      "visible_rules_sha256": "eba4a5a0071ec22f54554a81c4ef439b5cb6a35d3f93f3b796fc73821e17b562"
+    },
+    {
+      "stage": 291,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 274,
+      "checkpoints": 0,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "bad69d521ddea3671cd4f5cad7d98efe7765ae001e65555ad478a989c6868e8b"
+    },
+    {
+      "stage": 292,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 68,
+      "checkpoints": 4,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "d833e906a7d4eb5c16a57db6501c41aa1508ca6db87db4fc28c1ae14e2187dd1"
+    },
+    {
+      "stage": 293,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 69,
+      "checkpoints": 4,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "9bdcb15a6aa61f630aafb383f008b04516d61cad176ab00e33ebe031b5f2dffc"
+    },
+    {
+      "stage": 294,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 548,
+      "checkpoints": 1,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "c6bc36c5ef902dcad408c229e745c77c75d952f34a10ba63c858faa7225a5374"
+    },
+    {
+      "stage": 295,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 69,
+      "checkpoints": 1,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "afd5b286b508d3d7ad9753212d1d93f6a6e738e88489e4b97a48cefdc6581c1a"
+    },
+    {
+      "stage": 296,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 76,
+      "checkpoints": 1,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "c6ad4b0e381e07fd11f03da6353b2a90e9fcc0402f51371b1e861ac94690f477"
+    },
+    {
+      "stage": 297,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 112,
+      "checkpoints": 2,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "586fb58801c2988e1386c0bf4bdad752dbb2fac77338420f1b9100d0b96231aa"
+    },
+    {
+      "stage": 298,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 221,
+      "checkpoints": 0,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "cbf516930d3e5b7795bfb09098a32af34c5bdee129feb17e5b805ff8c7618461"
+    },
+    {
+      "stage": 299,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 94,
+      "checkpoints": 2,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "f8f375133b5d5cdae20be4af2ea1d0c86f5f1cc990374927e83b5dff29a08ba3"
+    },
+    {
+      "stage": 300,
+      "solutions": 1,
+      "exhaustive": true,
+      "search_nodes": 82,
+      "checkpoints": 1,
+      "machine_entrances": 8,
+      "visible_rules_sha256": "f73910dc2468b703c7a785cecf76ac3caea0aa2ef329a1c9e70baa11b2140ea6"
     }
   ]
 }

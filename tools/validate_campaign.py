@@ -9,6 +9,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def validate_definition(level):
     size=level['size']; fixed=level['fixed']; checkpoints=set(); lanes=set()
+    assert size in (6,7,8), 'Campaign boards must be 6×6, 7×7 or 8×8'
     assert level.get('exact_inventory') is True, 'Exact belt counts must be explicit'
     assert 0<level['inventory']<=size*size-len(fixed), 'Invalid belt budget'
     for cell,tile in fixed.items():
@@ -16,6 +17,8 @@ def validate_definition(level):
         assert tile['kind'] in MACHINES|{'source','bench','obstacle'}
         if tile['kind'] in MACHINES|{'source'}: assert tile.get('dir') in range(4)
         if 'entry_dir' in tile: assert tile['kind'] in MACHINES and tile['entry_dir'] in range(4)
+    assert 1 <= len(level['deliveries']) <= 5, 'Only one to five colour pairs are supported'
+    assert {d['lane'] for d in level['deliveries']} == set(range(len(level['deliveries']))), 'Pair labels must be contiguous A through E'
     for delivery in level['deliveries']:
         lane=delivery['lane']; assert lane not in lanes; lanes.add(lane)
         assert fixed[delivery['start']]['kind']=='source' and fixed[delivery['start']]['lane']==lane

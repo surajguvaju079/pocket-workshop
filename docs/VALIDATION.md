@@ -1,4 +1,40 @@
-# Validation record — 0.6.0
+# Larger-grid expansion — 0.7.0 source
+
+Validated on 2026-12-06 with Godot 4.5 stable and Python 3:
+
+- **300 stages in 15 districts**. Levels 201–240 use 7×7 boards and 241–300 use 8×8. All first 200 definitions match the frozen pre-expansion hash. Each new stage has five colour pairs, bends, blocked cells and visible rules sufficient for one solution.
+- Independent exhaustive validation proves **exactly one legal layout for all 300 stages**, using **27,717 search nodes**. The solver does not read reference solutions; it separately compares the unique result afterward. Updated proof records are in [UNIQUE-ROUTES.json](UNIQUE-ROUTES.json).
+- **17 Python tests passed**, covering existing solver/oracle behavior, licensed assets, frozen campaign content, chapter structure and reproducibility. Regenerating stages 101–300 reproduces all definitions exactly. Older authoring entry points preserve or regenerate the larger-grid extension instead of truncating it.
+- **10,128 Godot checks passed**, with zero failures and clean shutdown. Coverage includes all 300 reference routes and their visible colours, 15 twenty-part projects, all fourteen gate payments (25,800 base coins remaining), stage 300 Run/completion, new milestone thresholds and exactly-once rewards, existing tutorial/hints/ads/scrolling, and 200-stage save continuation.
+- Save validation uses each stage's own grid size: row/column 7 persists for 7×7 boards and row/column 8 for 8×8; out-of-range stage IDs, coordinates and fractional directions are rejected. Existing 6×6 boards retain their original bounds and balances.
+- Layout checks at **320×740, 360×800 and 432×900** confirm all board cells fit, larger boards open fully within the page viewport, the track budget and four play controls stay pinned, and both board scroll tracks remain hidden. Advanced recipes use S/P/T to match machine tiles without long wrapping labels. Marker text, sockets and track widths scale with cells.
+- Actual touch-event regression tests cover cancelling a draft when a second finger arrives, pinch enlargement, two-finger movement, release with one finger remaining, drawing/erasing at the enlarged coordinates and returning to a fitted board. Gestures do not place tracks or spend hint balances. Deferred scroll updates combine multiple finger movements in one frame.
+- Phone captures reviewed at **360×800 and 432×900** include 7×7/8×8 puzzles, solved coloured tracks, enlarged boards, the final pavilion, new project cards and final journey. Capture command: `godot4 --path . --script res://tests/capture.gd --audio-driver Dummy -- --large`.
+- Source remains **0.7.0 / code 7**, unbuilt. The prior **0.6.0 / code 6 AAB** remains in ShipThis; no new AAB build, download or Play publication was performed. See [the release record](RELEASE-0.6.0.md).
+
+Physical Android gesture feel, native ad delivery and human difficulty feedback still need device playtesting. The local import reported missing Android build-tools and optional iOS ad binaries; no source parse errors occurred. Cloud Android export uses the existing ShipThis setup.
+
+---
+
+# Previous 0.7.0 track/control validation
+
+Validated on 2026-12-06 with Godot 4.5 stable and Python 3:
+
+- **4,960 Godot checks passed**, clean shutdown. Coverage includes every delivery cell's colour, uppercase/lowercase endpoint labels, four/five-pair progression, five distinct palettes, the four remaining play controls, erase toggling/auto-return, paid/ad-earned hints, gates, native input paths and existing progression.
+- **14 Python tests passed**. The independent solver proves exactly one legal layout for all **200 stages** in **5,547 search nodes**. Stages 1–180 match the frozen original hash. Stages 181–190 now have four colour pairs and 191–200 have five, with blocked cells retained. New authoring and the full campaign generator are reproducible.
+- Endpoints are **A/a, B/b, C/c, D/d, E/e** in green, red, yellow, blue and purple. Drawing previews a light path; Run animates a darker flow. Source/target letters, blue machine entrances, fixed outlets and checkpoint badges stay readable. Presentation derives ownership from visible tiles and player placements, never reference solutions.
+- Play controls are **Erase, Run, Hint, +1 hint ad**. Direction, Undo and Reset controls/history are removed. Erase works with taps or swipes, can be toggled off, and returns to drawing when the last piece is erased. Erasing a paid hint does not refund it.
+- The persisted first-time guide teaches place, rotate, Erase, redraw and Run before the paid/ad-earned hint lesson. It resumes after erasing, including interruption between board and tutorial saves. The complete hint/ad row stays above the phone bottom when the coach changes.
+- Recipe columns expand correctly instead of wrapping in a narrow column. The grid input handler ignores cells outside ancestor clipping, preventing hidden cells under the pinned controls from capturing gestures.
+- Preview cancellation clears temporary lines/instructions without changing the board. Fixed outlets do not turn during preview. Failure marks and old flow clear after editing. Reduced motion fills immediately. Leaving during Run cannot complete the repair or modify a later page.
+- Phone captures reviewed at **360×800 and 432×900**: simple controls, machine ports, four pairs, five pairs, darker five-pair flow and Erase training. Capture uses `--audio-driver Dummy -- --pairs`.
+- Source is **0.7.0 / code 7**, not yet cloud-built. The preceding **0.6.0 / code 6 AAB built successfully** and remains in ShipThis, without download or Play publication; see [the release record](RELEASE-0.6.0.md). It predates these changes.
+
+Native Android input, ad delivery and human difficulty feedback remain manual checks.
+
+---
+
+## Previous 0.6.0 validation
 
 Validated on 2026-12-06 with Godot 4.5 stable and Python 3:
 

@@ -112,6 +112,44 @@ static func build_parts(which: int) -> Array:
     result.append(line_piece("Window frame",Vector2(x,-13),Vector2(x,46),"a8c9be",3))
     result.append(line_piece("Glass panel edge",Vector2(x-32,16),Vector2(x+32,16),"a8c9be",3))
    for x in [-48,-16,16,48]: result.append(line_piece("Growing plant",Vector2(x,43),Vector2(x-7,23),"789d7c",8))
+  10:
+   for x in [-66,-44,44,66]: result.append(rect_piece("Stone footing",Rect2(x-8,20,16,30),"a8b9ae"))
+   for i in range(8): result.append(rect_piece("Bridge deck · plank %d"%(i+1),Rect2(-80+i*20,10,20,12),"d8a674"))
+   for x in [-72,-24,24,72]: result.append(line_piece("Railing post",Vector2(x,10),Vector2(x,-32),"648d81",5))
+   for i in range(4): result.append(line_piece("Handrail · section",Vector2(-78+i*39,-32),Vector2(-39+i*39,-32),"648d81",6))
+  11:
+   for x in [-48,48]:
+    for i in range(4): result.append(arc_piece("Cart wheel · quarter",Vector2(x,37),17,i*PI/2,(i+1)*PI/2,"31594e",5))
+   for i in range(4): result.append(rect_piece("Fruit crate · panel",Rect2(-65+i*33,-2,33,30),"d8a674"))
+   for x in [-59,59]: result.append(line_piece("Canopy support",Vector2(x,-2),Vector2(x,-52),"bc7954",5))
+   for i in range(4): result.append(rect_piece("Striped canopy",Rect2(-72+i*36,-58,36,16),"e3a29a" if i%2==0 else "f5d58c"))
+   for x in [-25,25]: result.append(disc_piece("Fresh orchard fruit",Vector2(x,-11),12,"c46d58" if x<0 else "91ad68"))
+  12:
+   for i in range(4): result.append(rect_piece("Cabinet case · panel",Rect2(-60+(i%2)*60,-52+int(i/2)*52,60,52),"bc7954"))
+   for y in [-18,22]:
+    for x in [-60,0]: result.append(rect_piece("Shelf · half",Rect2(x,y,60,5),"eab57c"))
+   for x in [-52,8]:
+    for y in [-43,0]: result.append(rect_piece("Glass door · pane",Rect2(x,y,44,38),"a8c9be"))
+   for x in [-12,12]:
+    for y in [-7,10]: result.append(disc_piece("Door pull",Vector2(x,y),3,"31594e"))
+   for x in [-51,39]: result.append(rect_piece("Cabinet foot",Rect2(x,52,12,8),"31594e"))
+   for x in [-66,0]: result.append(rect_piece("Cabinet crown · half",Rect2(x,-60,66,8),"eab57c"))
+  13:
+   for i in range(4): result.append(rect_piece("Kiosk base · board",Rect2(-64+i*32,45,32,10),"bc7954"))
+   for x in [-56,56]:
+    for y in [-35,5]: result.append(line_piece("Kiosk post · half",Vector2(x,y),Vector2(x,y+40),"648d81",6))
+   for i in range(4): result.append(line_piece("Canopy · section",Vector2(-76+i*38,-39),Vector2(-38+i*38,-39),"de8d67",12))
+   for i in range(4): result.append(arc_piece("Clock rim · quarter",Vector2(0,-15),21,i*PI/2,(i+1)*PI/2,"f5d58c",6))
+   result.append(line_piece("Hour hand",Vector2(0,-15),Vector2(-10,-21),"31594e",3))
+   result.append(line_piece("Minute hand",Vector2(0,-15),Vector2(0,-29),"31594e",3))
+   for x in [-58,0]: result.append(rect_piece("Counter · half",Rect2(x,27,58,8),"eab57c"))
+  14:
+   for i in range(4): result.append(rect_piece("Pavilion foundation",Rect2(-76+i*38,47,38,9),"a8b9ae"))
+   for x in [-68,-23,23,68]: result.append(line_piece("Glass pillar",Vector2(x,-15),Vector2(x,47),"648d81",5))
+   var roof=[Vector2(-76,-15),Vector2(-38,-43),Vector2(0,-70),Vector2(38,-43),Vector2(76,-15)]
+   for i in range(4): result.append(line_piece("Glass roof · section",roof[i],roof[i+1],"648d81",6))
+   for i in range(4): result.append(line_piece("Window crossbar",Vector2(-68+i*34,16),Vector2(-34+i*34,16),"a8c9be",4))
+   for x in [-51,-17,17,51]: result.append(line_piece("Pavilion fern",Vector2(x,44),Vector2(x-8,25),"789d7c",9))
  return result
 
 func _ready() -> void:

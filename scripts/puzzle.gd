@@ -1,5 +1,8 @@
 class_name WorkshopPuzzle
 extends RefCounted
+const PAIRS = ["A","B","C","D","E"]
+static func source_label(lane: int) -> String: return PAIRS[clampi(lane,0,4)]
+static func target_label(lane: int) -> String: return source_label(lane).to_lower()
 const STEPS = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const MACHINES = ["cut","polish","paint"]
 static func key(pos: Vector2i) -> String:
@@ -37,13 +40,13 @@ static func simulate(level: Dictionary, board: Dictionary) -> Dictionary:
    if cell in seen: return failure(cell,"This route loops back. Try another direction.",trails+[trail])
    seen.append(cell); trail.append(cell)
    if owners.has(cell):
-    if owners[cell]!=int(delivery.lane): return failure(cell,"This checkpoint belongs to material %d."%(int(owners[cell])+1),trails+[trail])
+    if owners[cell]!=int(delivery.lane): return failure(cell,"This checkpoint belongs to %s."%source_label(int(owners[cell])),trails+[trail])
     if next_check>=checks.size() or checks[next_check]!=cell: return failure(cell,"Visit checkpoint %d first, in the shown order."%(next_check+1),trails+[trail])
     next_check+=1
    var tile: Dictionary = level.fixed.get(cell,{})
    var kind: String = tile.get("kind", "belt")
    if kind == "bench":
-    if int(tile.lane)!=int(delivery.lane): return failure(cell,"Deliver this material to its matching numbered bench.",trails+[trail])
+    if int(tile.lane)!=int(delivery.lane): return failure(cell,"Connect each uppercase source to its matching lowercase target.",trails+[trail])
     if recipe!=delivery.recipe: return failure(cell,"Use the machines in the shown recipe order.",trails+[trail])
     if next_check!=checks.size(): return failure(cell,"Visit all of this material’s checkpoints before the bench.",trails+[trail])
     done = true

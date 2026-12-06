@@ -1,4 +1,5 @@
 extends SceneTree
+const Puzzle=preload("res://scripts/puzzle.gd")
 var game: Control
 var backup: Dictionary
 var save_snapshot: Dictionary = {}
@@ -13,13 +14,50 @@ func setup() -> void:
  for suffix in ["",".bak"]:
   var path=progress.PATH+suffix
   save_snapshot[path]=FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else null
- progress.data=progress.fresh(); progress.data.tutorial_step=7; progress.data.areas_unlocked=range(10)
+ progress.data=progress.fresh(); progress.data.tutorial_step=7; progress.data.areas_unlocked=range(15)
  game=load("res://scenes/main.tscn").instantiate(); root.add_child(game)
  for dimensions in [Vector2i(432,900),Vector2i(360,800)]:
   root.size=dimensions; root.content_scale_size=dimensions
   await process_frame; await process_frame
-  progress.data=progress.fresh(); progress.data.tutorial_step=7; progress.data.areas_unlocked=range(10)
+  progress.data=progress.fresh(); progress.data.tutorial_step=7; progress.data.areas_unlocked=range(15)
   var suffix="-%dx%d"%[dimensions.x,dimensions.y]
+  if "--large" in OS.get_cmdline_user_args():
+   for stage_id in [201,240,241,300]:
+    game.open_level(stage_id); game._banner_height(60)
+    await shot("large-%d"%stage_id+suffix)
+    game.board=game.level.solution.duplicate(); game.refresh_board(); await shot("large-solved-%d"%stage_id+suffix)
+   game.board_view.transform_board(1.8,game.board_view.get_global_rect().get_center(),Vector2.ZERO)
+   await shot("large-zoomed"+suffix)
+   progress.data.completed=range(1,301); game.level=progress.levels[299]; game.completed_first=true; game.earned_stars=3
+   game.completion(); await shot("grand-restoration"+suffix)
+   game.projects(); await process_frame; await process_frame; await process_frame
+   game.scroll.scroll_vertical=99999; await shot("new-projects"+suffix)
+   game.map_district=14; game.level_map(); await shot("final-journey"+suffix)
+   continue
+  if "--pairs" in OS.get_cmdline_user_args():
+   game.open_level(1); await shot("simple-controls"+suffix)
+   for stage_id in [26,181,191,200]:
+    game.open_level(stage_id); game.board=game.level.solution.duplicate(); game.refresh_board(); await shot("letter-pairs-%d"%stage_id+suffix)
+   var result=Puzzle.simulate(game.level,game.board)
+   for lane in range(4):
+    game.track_renderer.start_flow(result.trails[lane],lane,0.1,true); game.track_renderer.finish_flow()
+   game.track_renderer.start_flow(result.trails[4],4,2.0,false); await shot("five-pair-flow"+suffix)
+   progress.data=progress.fresh(); game.resume_training(); progress.training_step(1); game.update_coach(); game.refresh_board()
+   game.edit_cell("1,1"); game.edit_cell("1,1"); await shot("training-erase"+suffix)
+   continue
+  if "--tracks" in OS.get_cmdline_user_args():
+   game.open_level(1)
+   game.preview_route(["0,1","1,1","2,1","3,1","4,1"]); await shot("tracks-preview"+suffix)
+   game.board=game.level.solution.duplicate(); game.refresh_board(); await shot("tracks-green"+suffix)
+   var result=Puzzle.simulate(game.level,game.board)
+   game.track_renderer.start_flow(result.trails[0],0,2.0,false); await shot("tracks-flow"+suffix)
+   game.open_level(200); game.board=game.level.solution.duplicate(); game.refresh_board(); await shot("tracks-three"+suffix)
+   result=Puzzle.simulate(game.level,game.board)
+   for lane in range(2):
+    game.track_renderer.start_flow(result.trails[lane],lane,0.1,true); game.track_renderer.finish_flow()
+   game.track_renderer.start_flow(result.trails[2],2,2.0,false); await shot("tracks-three-flow"+suffix)
+   game.open_level(4); game.board=game.level.solution.duplicate(); game.refresh_board(); await shot("tracks-checkpoints"+suffix)
+   continue
   if "--bottom-banners" in OS.get_cmdline_user_args():
    game.show_journey(); await process_frame; await process_frame; await process_frame
    game._banner_insets(0,60); await shot("road-bottom-banner"+suffix)
@@ -88,8 +126,8 @@ func setup() -> void:
   game.home(); game._banner_height(60); await shot("banner-space"+suffix)
   progress.data=progress.fresh(); game.resume_training(); await shot("training-welcome"+suffix)
   progress.training_step(1); game.update_coach(); game.refresh_board(); game._banner_height(60); await shot("training-place"+suffix)
-  game.edit_cell("1,1"); game.edit_cell("1,1"); await shot("training-undo"+suffix)
-  game.undo(); await shot("training-draw"+suffix)
+  game.edit_cell("1,1"); game.edit_cell("1,1"); await shot("training-erase"+suffix)
+  game.erase_button.pressed.emit(); game.edit_cell("1,1"); await shot("training-draw"+suffix)
   progress.data.settings.contrast=false; progress.data.settings.reduced_motion=false
  progress.data=backup
  for path in save_snapshot:

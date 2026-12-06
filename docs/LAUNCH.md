@@ -11,15 +11,16 @@ A broken chair. A quiet workshop. A route only you can build.
 
 Draw conveyor routes, guide materials through saw, polish, and tinting stations, and give everyday objects a new life. Start with simple repairs, discover new workshop tools, and restore your neighborhood one thoughtful puzzle at a time.
 
-• 200 stages across ten workshop districts
+• 300 stages across fifteen workshop districts
+• Boards grow from 6×6 to 7×7 and 8×8, with pinch zoom and two-finger movement
 • Winding workshop journeys with completed levels and mastery stars
 • New areas open with game coins or mastery from earlier repairs
 • One solution per stage, with exact belt counts and ordered checkpoints
 • Marked machine entrances for advanced routing challenges
-• Guided first game, drag-to-build controls, and three-material challenges
+• Guided first game, coloured tracks with flowing materials, and five-colour letter connections
 • Restore a workshop object piece by piece across each district
-• Optional mastery stars, ten milestone rewards, and a project collection
-• Untimed play with free retries, Undo, and Reset
+• Optional mastery stars, thirteen milestone rewards, and a project collection
+• Untimed play with simple draw-and-erase controls and unlimited retries
 • Coins to decorate your neighborhood
 • A daily replay challenge after level 10
 • Offline puzzles with local progress saving
