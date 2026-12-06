@@ -1,5 +1,7 @@
 extends Node
 const PATH = "user://workshop.json"
+const AREA_COST = 300
+const AREA_STARS = 30
 var data: Dictionary = {}
 var levels: Array = []
 var districts: Array = []
@@ -9,8 +11,11 @@ const MILESTONES = [
  {"id":"thirty","name":"Neighborhood helper","metric":"repairs","target":30,"coins":200},
  {"id":"sixty","name":"Town craftsperson","metric":"repairs","target":60,"coins":300},
  {"id":"hundred","name":"A town transformed","metric":"repairs","target":100,"coins":500},
+ {"id":"onefifty","name":"Beyond the neighborhood","metric":"repairs","target":150,"coins":600},
+ {"id":"twohundred","name":"Every corner restored","metric":"repairs","target":200,"coins":1000},
  {"id":"stars30","name":"Thoughtful routes","metric":"stars","target":30,"coins":100},
- {"id":"stars150","name":"Master of the workshop","metric":"stars","target":150,"coins":300}
+ {"id":"stars150","name":"Master of the workshop","metric":"stars","target":150,"coins":300},
+ {"id":"stars300","name":"Precision craftsperson","metric":"stars","target":300,"coins":500}
 ]
 var recovered := false
 func _ready() -> void:
@@ -18,7 +23,7 @@ func _ready() -> void:
  districts = JSON.parse_string(FileAccess.get_file_as_string("res://data/districts.json"))
  load_save()
 func fresh() -> Dictionary:
- return {"records":{},"version":1,"coins":0,"completed":[],"owned":["0_0"],"boards":{},"hints":{},"hint_credits":0,"transactions":[],"hidden_decorations":[],"daily":"","settings":{"sound":true,"haptics":true,"analytics":false,"reduced_motion":false,"contrast":false}}
+ return {"areas_unlocked":[0],"tutorial_step":0,"records":{},"version":1,"coins":0,"completed":[],"owned":["0_0"],"boards":{},"hints":{},"hint_credits":0,"transactions":[],"hidden_decorations":[],"daily":"","settings":{"sound":true,"haptics":true,"analytics":false,"reduced_motion":false,"contrast":false}}
 func load_save() -> void:
  data = fresh()
  for path in [PATH,PATH+".bak"]:
@@ -28,6 +33,9 @@ func load_save() -> void:
   var parsed=parser.data
   if valid_save(parsed):
    data.merge(parsed,true)
+   if not parsed.has("areas_unlocked"):
+    data.areas_unlocked=range(mini(districts.size(),int(parsed.completed.size()/20)+1))
+   if not parsed.has("tutorial_step") and not parsed.completed.is_empty(): data.tutorial_step=7
    for option in fresh().settings:
     if not data.settings.has(option): data.settings[option]=fresh().settings[option]
    recovered=path.ends_with(".bak")
@@ -37,11 +45,19 @@ func valid_save(value: Variant) -> bool:
  var defaults=fresh()
  for field in defaults:
   if not value.has(field):
-   if field in ["hint_credits","hidden_decorations","records"]: continue
+   if field in ["hint_credits","hidden_decorations","records","tutorial_step","areas_unlocked"]: continue
    return false
   if typeof(value[field])!=typeof(defaults[field]):
    if not (defaults[field] is int and (value[field] is float or value[field] is int)): return false
+ if value.has("areas_unlocked"):
+  var areas=value.areas_unlocked
+  if areas.is_empty() or areas.size()>districts.size(): return false
+  for i in range(areas.size()):
+   if not (areas[i] is float or areas[i] is int) or areas[i]!=i: return false
  if int(value.version)!=1 or value.coins<0: return false
+ var tutorial=value.get("tutorial_step",0)
+ if tutorial<0 or tutorial>7 or tutorial!=int(tutorial): return false
+ if value.get("hint_credits",0)<0: return false
  for option in defaults.settings:
   if option in ["reduced_motion","contrast"] and not value.settings.has(option): continue
   if not value.settings.get(option) is bool: return false
@@ -78,7 +94,7 @@ func save() -> void:
  recovered=false
  DirAccess.rename_absolute(PATH+".tmp",PATH)
 func unlocked() -> int:
- return mini(levels.size(),data.completed.size()+1)
+ return mini(next_stage(),data.areas_unlocked.size()*20)
 func date() -> String:
  return Time.get_date_string_from_system(true)
 func daily_id() -> int:
@@ -143,3 +159,36 @@ func project_parts(district: int) -> int:
  for id in data.completed:
   if int(id)>district*20 and int(id)<=(district+1)*20: count+=1
  return mini(20,count)
+
+func spend_hint() -> bool:
+ if data.hint_credits>0: data.hint_credits-=1
+ elif data.coins>=50: data.coins-=50
+ else: return false
+ # The caller saves payment, hint count and belt placement in one atomic write.
+ return true
+
+func training_step(step: int) -> void:
+ data.tutorial_step=clampi(step,0,7)
+ save()
+
+func next_stage() -> int:
+ return mini(levels.size(),data.completed.size()+1)
+func area_open(index: int) -> bool:
+ return index>=0 and index<data.areas_unlocked.size()
+func area_ready(index: int) -> bool:
+ return index>0 and index<districts.size() and area_open(index-1) and project_parts(index-1)==20
+func area_stars(index: int) -> int:
+ var total=0
+ for id in range(index*20+1,(index+1)*20+1):
+  total+=int(data.records.get(str(id),{}).get("stars",0))
+ return total
+func unlock_area(index: int, use_stars: bool=false) -> bool:
+ if area_open(index) or not area_ready(index) or index!=data.areas_unlocked.size(): return false
+ if use_stars:
+  if area_stars(index-1)<AREA_STARS: return false
+ elif data.coins<AREA_COST: return false
+ else: data.coins-=AREA_COST
+ data.areas_unlocked.append(index)
+ data.transactions.append("area:%d:%s"%[index,"stars" if use_stars else "coins"])
+ save()
+ return true

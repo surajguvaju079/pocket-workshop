@@ -1,7 +1,11 @@
 extends Node
+const BOTTOM_BANNER_CONTEXTS = ["home","map","gate","completion","shop","projects","milestones","settings"]
 signal banner_height_changed(pixels: int)
+signal banner_insets_changed(top: int, bottom: int)
 signal changed
 signal result(placement: String, earned: bool)
+var rewarded_interstitial: RewardedInterstitialAd
+var rewarded_interstitial_loading := false
 var interstitial: InterstitialAd
 var banner: AdView
 var context := ""
@@ -41,6 +45,7 @@ func _initialize_if_allowed() -> void:
  listener.on_initialization_complete=func(_status):
   _load()
   load_interstitial()
+  load_rewarded_interstitial()
   set_context(context)
  MobileAds.initialize(listener)
 func privacy_required() -> bool:
@@ -74,10 +79,13 @@ func _load() -> void:
  if ad_unit_id.is_empty():
   loading=false; log_status("Rewarded unit is not configured"); return
  RewardedAdLoader.new().load(ad_unit_id,AdRequest.new(),callback)
+ changed.emit()
 func available() -> bool:
  return ad!=null and pending.is_empty() and not full_screen
+func bonus_available() -> bool:
+ return rewarded_interstitial!=null and pending.is_empty() and not full_screen and not rewarded_on_completion and Time.get_ticks_msec()-last_full_screen_ms>=60000
 func show_reward(placement: String, tx: String) -> bool:
- if not available():
+ if not (bonus_available() if placement=="bonus" else available()):
   result.emit(placement,false)
   return false
  full_screen=true
@@ -96,12 +104,13 @@ func show_reward(placement: String, tx: String) -> bool:
   if token!=display_token or pending!=placement: return
   Telemetry.event("ad_failed",{"placement":pending})
   _finish()
- ad.full_screen_content_callback=callbacks
+ var active_ad = rewarded_interstitial if placement=="bonus" else ad
+ active_ad.full_screen_content_callback=callbacks
  var listener = OnUserEarnedRewardListener.new()
  listener.on_user_earned_reward=func(_item):
   if token!=display_token or earned or pending!=placement or transaction!=tx: return
   earned=true
-  if placement=="double": Progress.grant(tx,100)
+  if placement in ["double","bonus"]: Progress.grant(tx,100)
   elif placement=="hint":
    if not tx in Progress.data.transactions:
     Progress.data.hint_credits+=1
@@ -109,7 +118,7 @@ func show_reward(placement: String, tx: String) -> bool:
   elif placement=="preview": Progress.grant(tx,0)
   Telemetry.event("ad_reward",{"placement":placement})
  set_context(context)
- ad.show(listener)
+ active_ad.show(listener)
  changed.emit()
  return true
 func _finish() -> void:
@@ -120,12 +129,15 @@ func _finish() -> void:
  last_full_screen_ms=Time.get_ticks_msec()
  if not earned: Telemetry.event("ad_cancelled",{"placement":placement})
  pending=""
- if ad!=null: ad.destroy(); ad=null
+ if placement=="bonus":
+  if rewarded_interstitial!=null: rewarded_interstitial.destroy(); rewarded_interstitial=null
+ elif ad!=null: ad.destroy(); ad=null
  set_context(context)
  log_status("Rewarded finished: "+str(was_earned))
  result.emit(placement,was_earned)
  changed.emit()
- _load()
+ if placement=="bonus": load_rewarded_interstitial()
+ else: _load()
 
 func log_status(message: String) -> void:
  diagnostics.append(message)
@@ -136,26 +148,35 @@ func invalidate() -> void:
  generation+=1
  loading=false
  interstitial_loading=false
+ rewarded_interstitial_loading=false
+ if rewarded_interstitial!=null: rewarded_interstitial.destroy(); rewarded_interstitial=null
  if ad!=null: ad.destroy(); ad=null
  if interstitial!=null: interstitial.destroy(); interstitial=null
  if banner!=null: banner.destroy(); banner=null
  banner_ready=false
- banner_height_changed.emit(0)
+ _emit_banner_insets(0)
  if not pending.is_empty(): _finish()
  _end_interstitial()
+
+func _emit_banner_insets(pixels: int) -> void:
+ banner_height_changed.emit(pixels)
+ banner_insets_changed.emit(pixels if context=="puzzle" else 0,pixels if context!="puzzle" else 0)
+
+func banner_visible_here() -> bool:
+ return context=="puzzle" or context in BOTTOM_BANNER_CONTEXTS
 
 func set_context(value: String) -> void:
  if value=="completion" and context!="completion": rewarded_on_completion=false
  context=value
- if banner==null: banner_height_changed.emit(0)
- var visible_here=context in ["home","shop"] and Progress.data.completed.size()>=5
+ if banner==null: _emit_banner_insets(0)
  if banner!=null:
-  if visible_here and not full_screen:
+  if banner_visible_here() and not full_screen and banner_ready:
+   banner.set_position(AdPosition.TOP if context=="puzzle" else AdPosition.BOTTOM)
    banner.show()
-   banner_height_changed.emit(maxi(0,banner.get_height_in_pixels()) if banner_ready else 0)
+   _emit_banner_insets(maxi(0,banner.get_height_in_pixels()))
   else:
-   banner.hide(); banner_height_changed.emit(0)
- elif visible_here and initialized:
+   banner.hide(); _emit_banner_insets(0)
+ elif banner_visible_here() and initialized:
   load_banner()
 
 func resize_banner() -> void:
@@ -169,7 +190,7 @@ func load_banner() -> void:
  var epoch=generation
  banner_generation+=1
  var banner_epoch=banner_generation
- banner=AdView.new(ProjectSettings.get_setting("gameplay/ads/banner_android_unit_id"),AdSize.get_current_orientation_anchored_adaptive_banner_ad_size(AdSize.FULL_WIDTH),AdPosition.BOTTOM)
+ banner=AdView.new(ProjectSettings.get_setting("gameplay/ads/banner_android_unit_id"),AdSize.get_current_orientation_anchored_adaptive_banner_ad_size(AdSize.FULL_WIDTH),AdPosition.TOP if context=="puzzle" else AdPosition.BOTTOM)
  banner.hide()
  banner.ad_listener.on_ad_loaded=func():
   if epoch!=generation or banner_epoch!=banner_generation: return
@@ -179,7 +200,7 @@ func load_banner() -> void:
  banner.ad_listener.on_ad_failed_to_load=func(_error):
   if epoch!=generation or banner_epoch!=banner_generation: return
   banner.destroy(); banner=null; banner_ready=false
-  banner_height_changed.emit(0)
+  _emit_banner_insets(0)
   log_status("Banner unavailable; retry in 45 seconds")
   get_tree().create_timer(45).timeout.connect(func():
    if epoch==generation: set_context(context))
@@ -239,6 +260,26 @@ func _end_interstitial() -> void:
  load_interstitial()
 
 func _exit_tree() -> void:
+ if rewarded_interstitial!=null: rewarded_interstitial.destroy()
  if ad!=null: ad.destroy()
  if interstitial!=null: interstitial.destroy()
  if banner!=null: banner.destroy()
+
+func load_rewarded_interstitial() -> void:
+ if not initialized or rewarded_interstitial_loading or rewarded_interstitial!=null: return
+ var unit: String=ProjectSettings.get_setting("gameplay/ads/rewarded_interstitial_android_unit_id","")
+ if unit.is_empty(): return
+ rewarded_interstitial_loading=true
+ var epoch=generation
+ var callback=RewardedInterstitialAdLoadCallback.new()
+ callback.on_ad_loaded=func(value):
+  if epoch!=generation: value.destroy(); return
+  rewarded_interstitial=value; rewarded_interstitial_loading=false
+  log_status("Rewarded interstitial loaded")
+ callback.on_ad_failed_to_load=func(_error):
+  if epoch!=generation: return
+  rewarded_interstitial_loading=false
+  log_status("Rewarded interstitial unavailable; retry in 45 seconds")
+  get_tree().create_timer(45).timeout.connect(func():
+   if epoch==generation: load_rewarded_interstitial())
+ RewardedInterstitialAdLoader.new().load(unit,AdRequest.new(),callback)

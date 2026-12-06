@@ -1,4 +1,5 @@
 extends RefCounted
+const Art = preload("res://scripts/game_art.gd")
 # Small, code-native SVG icons keep navigation crisp at every screen density.
 const GOLD = Color("e7b63f")
 const PATHS = {
@@ -37,6 +38,7 @@ const PATHS = {
 }
 static var cache: Dictionary = {}
 static func get_icon(name: String, color: Color=Color("234b44")) -> Texture2D:
+ if name=="star_filled" and color==GOLD: return Art.texture("star")
  var key=name+color.to_html()
  if cache.has(key): return cache[key]
  var source='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#%s" color="#%s" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg>'%[color.to_html(false),color.to_html(false),PATHS.get(name,PATHS.help)]

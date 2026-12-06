@@ -5,7 +5,7 @@ func pause_frames(count: int) -> void:
 func capture() -> void:
  var progress=root.get_node("Progress")
  var backup=progress.data.duplicate(true)
- progress.data=progress.fresh()
+ progress.data=progress.fresh(); progress.data.tutorial_step=7; progress.data.areas_unlocked=range(10)
  var hook="repair"
  for arg in OS.get_cmdline_user_args():
   if arg.begins_with("--hook="): hook=arg.trim_prefix("--hook=")

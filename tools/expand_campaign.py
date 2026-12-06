@@ -93,8 +93,10 @@ def main():
     assert levels[:60] == original
     assert len({json.dumps(l['fixed'],sort_keys=True) for l in levels}) == 100
     harden_levels(levels)
+    from extend_campaign import extend_levels
+    levels = extend_levels(levels)
     (ROOT/'data/levels.json').write_text(json.dumps(levels,indent=2)+'\n')
-    print('100 unique-route stages generated; existing IDs and reference routes retained.')
+    print('200 unique-route stages generated; existing IDs and reference routes retained.')
 
 if __name__=='__main__':
     main()

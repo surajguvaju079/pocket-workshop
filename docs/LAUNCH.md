@@ -11,18 +11,21 @@ A broken chair. A quiet workshop. A route only you can build.
 
 Draw conveyor routes, guide materials through saw, polish, and tinting stations, and give everyday objects a new life. Start with simple repairs, discover new workshop tools, and restore your neighborhood one thoughtful puzzle at a time.
 
-• 100 stages across five workshop districts
+• 200 stages across ten workshop districts
+• Winding workshop journeys with completed levels and mastery stars
+• New areas open with game coins or mastery from earlier repairs
 • One solution per stage, with exact belt counts and ordered checkpoints
 • Marked machine entrances for advanced routing challenges
-• Drag-to-build routes and a tinting station
+• Guided first game, drag-to-build controls, and three-material challenges
 • Restore a workshop object piece by piece across each district
-• Optional mastery stars and seven milestone rewards
+• Optional mastery stars, ten milestone rewards, and a project collection
 • Untimed play with free retries, Undo, and Reset
 • Coins to decorate your neighborhood
 • A daily replay challenge after level 10
 • Offline puzzles with local progress saving
-• Optional rewarded ads for extra coins, hints, and a session decoration preview
-• Light banners in town and the shop, plus occasional ads between repairs
+• Hints for 50 game coins or a completed rewarded ad
+• Optional rewarded ads for extra coins and a session decoration preview
+• Banners during play and across the journey, plus occasional ads between repairs
 • Reduced motion, stronger tile contrast, and decoration visibility controls
 
 No lives to wait for and no account to create. Advertising rewards require an internet connection and availability. Coins are only usable inside the game.

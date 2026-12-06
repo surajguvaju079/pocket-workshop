@@ -13,12 +13,44 @@ func setup() -> void:
  for suffix in ["",".bak"]:
   var path=progress.PATH+suffix
   save_snapshot[path]=FileAccess.get_file_as_bytes(path) if FileAccess.file_exists(path) else null
- progress.data=progress.fresh()
+ progress.data=progress.fresh(); progress.data.tutorial_step=7; progress.data.areas_unlocked=range(10)
  game=load("res://scenes/main.tscn").instantiate(); root.add_child(game)
  for dimensions in [Vector2i(432,900),Vector2i(360,800)]:
   root.size=dimensions; root.content_scale_size=dimensions
-  progress.data=progress.fresh()
+  await process_frame; await process_frame
+  progress.data=progress.fresh(); progress.data.tutorial_step=7; progress.data.areas_unlocked=range(10)
   var suffix="-%dx%d"%[dimensions.x,dimensions.y]
+  if "--bottom-banners" in OS.get_cmdline_user_args():
+   game.show_journey(); await process_frame; await process_frame; await process_frame
+   game._banner_insets(0,60); await shot("road-bottom-banner"+suffix)
+   game.projects(); game._banner_insets(0,60)
+   game.scroll.set_deferred("scroll_vertical",99999); await shot("projects-bottom-banner"+suffix)
+   game.shop(); game._banner_insets(0,60)
+   game.scroll.set_deferred("scroll_vertical",99999); await shot("shop-bottom-banner"+suffix)
+   continue
+  if "--journey" in OS.get_cmdline_user_args():
+   progress.data.coins=950; progress.data.completed=range(1,8)
+   for id in range(1,8): progress.data.records[str(id)]={"stars":3 if id%3==0 else 2,"clears":1}
+   game.show_journey(7); await shot("journey-current"+suffix)
+   game.scroll.set_deferred("scroll_vertical",0); await shot("journey-ahead"+suffix)
+   game.home(); await shot("town-art"+suffix)
+   progress.data.completed=range(1,21); progress.data.areas_unlocked=[0]; progress.data.coins=650
+   game.area_gate(1); await shot("area-gate"+suffix)
+   progress.unlock_area(1); game.area_gate(1); await shot("journey-next-area"+suffix)
+   game.open_level(21); await shot("hint-ad-prefix"+suffix)
+   continue
+  if "--controls" in OS.get_cmdline_user_args():
+   progress.data.coins=100
+   game.open_level(1); await shot("controls-paid"+suffix)
+   progress.data.hint_credits=2; game.refresh_board(); await shot("controls-credits"+suffix)
+   progress.data.hint_credits=0
+   game.open_level(200); await process_frame; await process_frame
+   game._banner_height(60); await shot("controls-banner"+suffix)
+   game.shop(); await shot("shop"+suffix)
+   game.scroll.set_deferred("scroll_vertical",99999); await shot("shop-end"+suffix)
+   game.projects(); await shot("projects"+suffix)
+   game.scroll.set_deferred("scroll_vertical",99999); await shot("projects-end"+suffix)
+   continue
   game.home(); await shot("town"+suffix)
   game.open_level(1); await shot("puzzle"+suffix)
   game.how_to_play(); await shot("help"+suffix)
@@ -43,9 +75,21 @@ func setup() -> void:
   game.open_level(61); await shot("tint-puzzle"+suffix)
   game.board=game.level.solution.duplicate(); await game.run_puzzle(); await shot("tint-repair"+suffix)
   game.open_level(100); await shot("master-puzzle"+suffix)
+  game.open_level(200); await shot("three-route-puzzle"+suffix)
+  game._banner_height(60); await shot("play-banner-space"+suffix)
+  progress.data.coins=100; game.refresh_board(); await shot("hint-options"+suffix)
+  progress.data.hint_credits=2; game.refresh_board(); await shot("hint-credits"+suffix)
+  progress.data.hint_credits=0
+  progress.data.completed=range(1,188)
+  game.projects(); await shot("projects"+suffix)
+  game.scroll.set_deferred("scroll_vertical",99999); await shot("projects-end"+suffix)
   game.milestones(); await shot("milestones"+suffix)
   game.map_district=3; game.level_map(); await shot("studio-map"+suffix)
   game.home(); game._banner_height(60); await shot("banner-space"+suffix)
+  progress.data=progress.fresh(); game.resume_training(); await shot("training-welcome"+suffix)
+  progress.training_step(1); game.update_coach(); game.refresh_board(); game._banner_height(60); await shot("training-place"+suffix)
+  game.edit_cell("1,1"); game.edit_cell("1,1"); await shot("training-undo"+suffix)
+  game.undo(); await shot("training-draw"+suffix)
   progress.data.settings.contrast=false; progress.data.settings.reduced_motion=false
  progress.data=backup
  for path in save_snapshot:
@@ -54,4 +98,9 @@ func setup() -> void:
   else:
    var restore=FileAccess.open(path,FileAccess.WRITE); restore.store_buffer(save_snapshot[path]); restore.close()
  game.queue_free(); await process_frame
+ if OS.get_name()!="Android":
+  var factory=load("res://addons/admob/internal/mock/mock_admob_factory.gd")
+  for mock in factory._mocks.values():
+   if is_instance_valid(mock) and mock is Node: mock.free()
+  factory._mocks.clear()
  quit()

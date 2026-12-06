@@ -1,4 +1,40 @@
-# Validation record — 0.4.0
+# Validation record — 0.6.0
+
+Validated on 2026-12-06 with Godot 4.5 stable and Python 3:
+
+- **1,451 Godot checks passed**, clean shutdown. Includes the winding map, actual completed-repair Continue journey action, node locks/stars, direct locked-area entry, coin and mastery gates, duplicate payments, persisted area purchases, malformed unlock rejection and grandfathered 60/100-stage saves. Existing gameplay, touch scrolling, paid hints, ad callbacks and 20-part project checks remain covered.
+- **11 Python tests passed**, including original solver/oracle coverage and new asset provenance checks. All **200 stages** still have exactly one legal solution, verified independently in 4,960 search nodes; content definitions were not changed in this update.
+- Area gates require all 20 preceding repairs, then either **300 coins** or **30 mastery stars from that area**. Stars are not consumed. Nine coin gates deduct 2,700 total, leaving 17,300 from base rewards across a complete 200-stage run with no other spending. Both payment paths, insufficient funds/stars, skipped/duplicate gate attempts and final-area boundaries are tested. Replaying repairs provides a route to mastery without ads or daily timers.
+- Old saves missing `areas_unlocked` retain all areas that were reachable under their original rules. Existing balances, boards, project progress and mastery are preserved. New saves begin with only the first area open.
+- The hint ad button begins with **+1 hint** in every state: Watch ad, Ad loading or Ad unavailable. A two-line label keeps the complete state readable on small phones. Hints still cost coins or an earned credit; watching banks a credit until the player taps Hint.
+- **17 original Kenney CC0 sprites**, 111,061 source bytes, are bundled and used for buildings, landscape islands/ponds/bridges, level buttons and gold stars. The manifest covers every shipped PNG and verifies original SHA-256 values. Original licenses and the manifest are included in export filters. See [ASSETS.md](ASSETS.md).
+- Phone captures reviewed at **360×800 and 432×900**: the road at the current node and ahead, fixed map header, new-area map, coin/star gate, town artwork and complete hint ad label. The desktop PulseAudio driver stalled on shutdown; capture uses `--audio-driver Dummy` to isolate graphics from that environment issue.
+- Bottom-banner follow-up: all eight player-facing menu/completion contexts show the same adaptive banner from the first session. Gameplay keeps its top placement. Tests check TOP/BOTTOM switching, all menu contexts for fresh saves, hiding under full-screen ads, returning to the road afterward, no reserved space before load/no-fill, and no automatic banner in internal diagnostic/promo contexts. At 360×800, a 120-pixel bottom inset keeps a visible active node in view; browsing an offscreen part of the road is preserved. Last Decorate/Projects cards can scroll fully above the banner. Captures reserve layout space only; native Android ad rendering remains a device check.
+- Source is **0.6.0 / code 6**. All owner-provided ad units remain configured; diagnostics are off. No cloud build, AAB download or Play upload was performed for this update.
+
+Native Android ads/consent, phone safe areas, physical touch feel and human difficulty/economy playtesting remain pending. Automated checks and desktop screenshots do not establish native Android SDK delivery.
+
+---
+
+## Previous 0.5.0 validation
+
+Validated on 2026-12-05; hint/scroll follow-up validated on 2026-12-06 with Godot 4.5 stable and Python 3:
+
+- Independent solver: **200 stages, exactly one legal route layout each**, 4,960 search nodes. The reference-free search is exhaustive when reporting one solution and fails on a search limit. Per-stage hashes/results are in [UNIQUE-ROUTES.json](UNIQUE-ROUTES.json).
+- Python solver tests: **9 passed**, including the independent small-board placement oracle. Both full and extension generators reproduce the 200-stage JSON byte for byte. The original 100 stage definitions are unchanged.
+- Godot regression suite: **1200 checks, zero failures**, clean shutdown. Coverage includes every reference route and inventory, visible-rule failures, input gestures, all ten 20-part projects, migration, paid hints, tutorial actions/resume/skip, banner positions/insets, phone controls, and rewarded interstitial cancellation/duplicate/stale callback protection.
+- New-player guide opens level 1 and advances only after real placement, rotation, Undo, drawing and Run. The ordinary level-1 clear gives 100 coins; the optional level-2 hint lesson charges 50 coins or consumes an earned credit. Offline hints never grant a placement without payment. Undo does not refund hints and completed boards are not charged.
+- Fixed bottom controls remain inside 360×800 with top-banner space, including stages 161 and 200. Native banner movement is deferred during a stroke. Desktop banner fakes check TOP for puzzles, BOTTOM for town and hidden full-screen/completion states.
+- Rewarded interstitial tests verify a separate ad instance, concurrency rejection, exactly one 100-coin grant, failure/cancellation with no grant, stale-callback rejection, and suppression of an ordinary interstitial after the reward offer.
+- Scroll regression reproduced before the fix: native touch-style swipes over card padding, headings, project artwork and action buttons moved neither Decorate nor Projects. After letting these controls pass input, the same gestures scroll both pages. Tests cover mouse-to-touch emulation, actual `InputEventScreenTouch`/`InputEventScreenDrag`, reverse swipes, hidden scrollbars and prevention of accidental button actions during swipes.
+- The pinned hint row shows `Hint · 50 coins` or `Hint · credit (N)` and a separate ready/loading/unavailable rewarded-ad button. A completed ad banks one credit until the player taps Hint; duplicate callbacks do not duplicate credits, spending a credit does not also spend coins, and no hint is complimentary. Loading-state changes emit immediately.
+- Source version **0.5.0 / code 5** uses all four owner-provided live ad units; diagnostics are off. No new cloud build, download or Play upload was performed for this feature update.
+
+Graphical captures reviewed at 360×800 and 432×900 include three-route gameplay, reserved top-banner space, tutorial placement/Undo highlights, always-visible paid hint/credit and ad controls, project gallery and existing completion screens. Both scroll tracks remain hidden. The targeted hint/scroll capture (`tests/capture.gd -- --controls`) and headless regression suite exit cleanly. Native Android ad delivery/UMP, safe areas, process interruption, and human difficulty testing remain pending. Desktop checks do not establish native SDK behavior.
+
+---
+
+## Previous 0.4.0 validation
 
 Validated on 2026-12-03 with Godot 4.5 stable and Python 3:
 

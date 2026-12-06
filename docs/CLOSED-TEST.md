@@ -43,8 +43,20 @@ Record device, Android version, build, result, and evidence for each:
 - `build/*-432x900.png` and `build/*-360x800.png`: actual screen captures; choose gameplay/town/completion for the listing after review.
 - Store text and recruitment draft: LAUNCH.md. Published privacy-policy details: PRIVACY-DRAFT.md.
 
-Release notes: 100 unique-solution stages with ordered checkpoints, exact belt counts and marked machine entrances. Shared projects restore piece by piece over a faint outline. Drag-to-build controls, solid gold mastery stars and milestone rewards remain available.
+Release notes: 200 unique-solution stages in ten districts, including three-material routes. A saved first-run walkthrough teaches real moves and paid/ad-earned hints. Fixed play controls, a top gameplay banner, an optional rewarded interstitial bonus, ten shared projects, a project gallery and new milestones complete this update.
 
 ## Current blockers
 
 ShipThis signing, API credentials and the Pocket Workshop package are configured and verified. The owner requested a signed release build with live ads, retained in ShipThis without download or publication. Local Android tooling is not used for that cloud build. Device validation, bundle inspection and Play Console forms remain separate release gates.
+
+### New 0.5.0 device checks
+
+Exercise the top adaptive gameplay banner from level 1, including consent denial, no-fill, safe areas and drawing during load/resize. Verify the ordinary rewarded hint, rewarded interstitial +100 bonus (unit ending 7570744429), bottom town banner and capped ordinary interstitial on an enrolled test device. The rewarded interstitial explanation must show its reward and Skip before the ad. Callback fakes pass on desktop; native delivery and consent presentation are still pending. This source update has not been built or uploaded to Play.
+
+### 0.6.0 journey and gates
+
+New saves open regions after each 20-repair project using 300 coins or 30 mastery stars from the preceding region. Stars remain owned. Verify payment once, restart persistence, insufficient funds/stars, and the mastery route for a player who spent their coins. Existing saves retain previously reachable areas. Continue journey must return to the next road node; completed stars, node locks, fixed map header and touch scrolling must remain correct. Review Kenney artwork offline and +1 hint labels in every ad state.
+
+### Bottom banners across the journey
+
+Using an enrolled Android test device, confirm the same banner unit appears at the bottom of the road map, town, shop, Projects, area gates, completion, milestones and settings from a new save. Gameplay retains the top banner. Check measured safe-area spacing, active-node visibility during banner loading/resizing, collection-end scrolling, full-screen ad hiding/restoration, and no-fill collapse. Native delivery is not simulated by desktop layout captures.

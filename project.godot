@@ -12,13 +12,12 @@ config_version=5
 
 general/android/enabled=true
 general/android/app_id="ca-app-pub-7927951223693447~2032648140"
-
 general/ios/enabled=false
 
 [application]
 
 config/name="Pocket Workshop"
-config/version="0.4.0"
+config/version="0.6.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.5")
 config/icon="res://assets/icon.svg"
@@ -47,6 +46,7 @@ privacy_policy_url="https://surajguvaju.com.np/pocket-workshop/privacy-policy"
 ads/rewarded_android_unit_id="ca-app-pub-7927951223693447/3749713630"
 ads/banner_android_unit_id="ca-app-pub-7927951223693447/3916575458"
 ads/interstitial_android_unit_id="ca-app-pub-7927951223693447/5038744573"
+ads/rewarded_interstitial_android_unit_id="ca-app-pub-7927951223693447/7570744429"
 ads/test_tools=false
 
 [rendering]
